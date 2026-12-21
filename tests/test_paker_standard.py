@@ -100,6 +100,22 @@ class PakerStandardTests(unittest.TestCase):
             with self.assertRaises(RuntimeError):
                 build_windows.candidate_identity_smoke(Path('unused'), Path('unused'))
 
+    def test_unsigned_candidate_requires_authenticode_provider_and_fail_closed_status(self):
+        with patch.object(build_windows.shutil, 'which', return_value=None):
+            with self.assertRaises(RuntimeError):
+                build_windows.assert_unsigned_candidate(Path('candidate.exe'))
+        with patch.object(build_windows.shutil, 'which', return_value='pwsh'), patch.object(build_windows, 'run') as invoke:
+            build_windows.assert_unsigned_candidate(Path('candidate.exe'))
+            args, kwargs = invoke.call_args
+            self.assertEqual(args[0], 'pwsh')
+            self.assertIn("Import-Module Microsoft.PowerShell.Security -ErrorAction Stop", args[-1])
+            self.assertIn("$signature.Status -ne 'NotSigned'", args[-1])
+            self.assertIn("$ErrorActionPreference = 'Stop'", args[-1])
+            self.assertEqual(kwargs['env']['PAKER_CANDIDATE_PATH'], 'candidate.exe')
+        with patch.object(build_windows.shutil, 'which', return_value='pwsh'), patch.object(build_windows, 'run', side_effect=RuntimeError('provider failed')):
+            with self.assertRaises(RuntimeError):
+                build_windows.assert_unsigned_candidate(Path('candidate.exe'))
+
     def test_nsis_locales_and_exact_uninstall(self):
         script=(ROOT/'installer/preview.nsi').read_text(encoding='utf-8-sig')
         langs=[line for line in script.splitlines() if line.startswith('!insertmacro MUI_LANGUAGE ')]

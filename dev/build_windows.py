@@ -226,6 +226,23 @@ def await_uninstalled(key, directory, sentinel):
     assert sentinel.read_text() == "harmless", "Uninstall removed unknown file"
 
 
+def assert_unsigned_candidate(candidate):
+    """Use the hosted runner's PowerShell Core module path, not Windows PowerShell 5.1.
+
+    Never treat an unavailable provider or a PowerShell command error as unsigned.
+    """
+    shell = shutil.which("pwsh")
+    if not shell:
+        raise RuntimeError("PowerShell Core is required for Authenticode validation")
+    env = os.environ.copy(); env["PAKER_CANDIDATE_PATH"] = str(candidate)
+    run(shell, "-NoProfile", "-NonInteractive", "-Command",
+        "$ErrorActionPreference = 'Stop'; Import-Module Microsoft.PowerShell.Security -ErrorAction Stop; "
+        "$signature = Get-AuthenticodeSignature -LiteralPath $env:PAKER_CANDIDATE_PATH -ErrorAction Stop; "
+        "if ($null -eq $signature -or $signature.Status -ne 'NotSigned') { exit 1 }; "
+        "Write-Output 'Verified unsigned CI candidate'",
+        timeout=30, env=env)
+
+
 def candidate_identity_smoke(makensis, preview):
     """Compile an UNSIGNED production-identity candidate on disposable hosted CI.
 
@@ -241,10 +258,7 @@ def candidate_identity_smoke(makensis, preview):
     candidate = out / f"AI-Security-by-Paker-{VERSION}-Windows-x64-UNSIGNED-release-candidate.exe"
     assert candidate.is_file()
     # Check that compilation never performed signing, even if a signer is available.
-    env = os.environ.copy(); env["PAKER_CANDIDATE_PATH"] = str(candidate)
-    run("powershell.exe", "-NoProfile", "-NonInteractive", "-Command",
-        "if ((Get-AuthenticodeSignature -LiteralPath $env:PAKER_CANDIDATE_PATH).Status -ne 'NotSigned') { exit 1 }",
-        timeout=30, env=env)
+    assert_unsigned_candidate(candidate)
     with tempfile.TemporaryDirectory() as tmp:
         preview_dir = Path(tmp) / "preview"
         release_dir = Path(tmp) / "candidate"
