@@ -187,6 +187,104 @@ def locked_install_smoke(setup, directory):
     return original
 
 
+
+# Kept separate from the preview identity; the Manager resolves PakerSecurity.
+# Neither this function nor the build publishes or signs artifacts.
+PREVIEW_KEY = r"Software\Microsoft\Windows\CurrentVersion\Uninstall\PakerSecurityPreviewNSIS"
+RELEASE_KEY = r"Software\Microsoft\Windows\CurrentVersion\Uninstall\PakerSecurity"
+
+
+def registry_install(key):
+    import winreg
+    try:
+        handle = winreg.OpenKey(winreg.HKEY_CURRENT_USER, key)
+    except FileNotFoundError:
+        return None
+    with handle:
+        return {name: winreg.QueryValueEx(handle, name)[0] for name in
+                ("DisplayName", "DisplayVersion", "InstallLocation", "UninstallString")}
+
+
+def assert_registered(key, directory, suffix):
+    data = registry_install(key)
+    assert data is not None, f"Missing registration: {key}"
+    assert data["DisplayName"].endswith(suffix)
+    assert data["DisplayVersion"] == VERSION
+    assert Path(data["InstallLocation"]) == directory
+    assert data["UninstallString"] == f'"{directory / "Uninstall.exe"}"'
+
+
+def await_uninstalled(key, directory, sentinel):
+    import time
+    for _ in range(50):
+        if not (directory / "AI-Security-by-Paker.exe").exists() and not (directory / "Uninstall.exe").exists() and registry_install(key) is None:
+            break
+        time.sleep(.2)
+    assert not (directory / "AI-Security-by-Paker.exe").exists()
+    assert not (directory / "Uninstall.exe").exists()
+    assert registry_install(key) is None, "Uninstall registration remained"
+    assert sentinel.read_text() == "harmless", "Uninstall removed unknown file"
+
+
+def candidate_identity_smoke(makensis, preview):
+    """Compile an UNSIGNED production-identity candidate on disposable hosted CI.
+
+    Cross-channel installation must refuse before any file write. Uninstall
+    registrations must remain independent. This is not a signing/release step.
+    """
+    if os.environ.get("GITHUB_ACTIONS") != "true" or os.environ.get("RUNNER_ENVIRONMENT") != "github-hosted":
+        raise RuntimeError("Production-identity test requires disposable GitHub-hosted CI")
+    assert registry_install(PREVIEW_KEY) is None and registry_install(RELEASE_KEY) is None, "Unexpected prior registration"
+    out = ROOT / "release-candidate"
+    out.mkdir(exist_ok=False)
+    run(makensis, "/DPAKER_RELEASE_CANDIDATE", ROOT / "installer/preview.nsi", timeout=600)
+    candidate = out / f"AI-Security-by-Paker-{VERSION}-Windows-x64-UNSIGNED-release-candidate.exe"
+    assert candidate.is_file()
+    # Check that compilation never performed signing, even if a signer is available.
+    env = os.environ.copy(); env["PAKER_CANDIDATE_PATH"] = str(candidate)
+    run("powershell.exe", "-NoProfile", "-NonInteractive", "-Command",
+        "if ((Get-AuthenticodeSignature -LiteralPath $env:PAKER_CANDIDATE_PATH).Status -ne 'NotSigned') { exit 1 }",
+        timeout=30, env=env)
+    with tempfile.TemporaryDirectory() as tmp:
+        preview_dir = Path(tmp) / "preview"
+        release_dir = Path(tmp) / "candidate"
+        run(preview, "/S", "/LANG=1033", f"/D={preview_dir}", timeout=180)
+        assert_registered(PREVIEW_KEY, preview_dir, " (Preview)")
+        run(candidate, "/S", "/LANG=1045", f"/D={release_dir}", timeout=180)
+        assert_registered(RELEASE_KEY, release_dir, " (Beta)")
+        assert_registered(PREVIEW_KEY, preview_dir, " (Preview)")
+        # Try both directions against real installed payloads; compare every
+        # file hash as well as both registrations before and after the rejection.
+        def snapshot(directory):
+            return {p.relative_to(directory).as_posix(): hashlib.sha256(p.read_bytes()).hexdigest()
+                    for p in directory.rglob("*") if p.is_file()}
+        p_before, r_before = snapshot(preview_dir), snapshot(release_dir)
+        for setup, target in ((preview, release_dir), (candidate, preview_dir)):
+            result = subprocess.run([str(setup), "/S", "/LANG=1045", f"/D={target}"], cwd=ROOT, timeout=180)
+            assert result.returncode == 2, f"Cross-channel install returned {result.returncode}"
+        assert snapshot(preview_dir) == p_before and snapshot(release_dir) == r_before
+        assert_registered(PREVIEW_KEY, preview_dir, " (Preview)")
+        assert_registered(RELEASE_KEY, release_dir, " (Beta)")
+        env = os.environ.copy(); env["APPDATA"] = tmp; env["LOCALAPPDATA"] = tmp
+        run(release_dir / "AI-Security-by-Paker.exe", "--smoke-test", timeout=75, env=env)
+        clam_smoke(release_dir / "AI-Security-by-Paker.exe", env)
+        original = locked_install_smoke(candidate, release_dir)
+        run(candidate, "/S", "/LANG=1033", f"/D={release_dir}", timeout=180)
+        assert (release_dir / "README.md").read_bytes() == original
+        assert_registered(RELEASE_KEY, release_dir, " (Beta)")
+        assert snapshot(preview_dir) == p_before
+        preview_note = preview_dir / "user-note.txt"; preview_note.write_text("harmless")
+        release_note = release_dir / "user-note.txt"; release_note.write_text("harmless")
+        run(release_dir / "Uninstall.exe", "/S", timeout=150)
+        await_uninstalled(RELEASE_KEY, release_dir, release_note)
+        assert_registered(PREVIEW_KEY, preview_dir, " (Preview)")
+        assert (preview_dir / "AI-Security-by-Paker.exe").is_file()
+        run(preview_dir / "Uninstall.exe", "/S", timeout=150)
+        await_uninstalled(PREVIEW_KEY, preview_dir, preview_note)
+    (out / "SHA256SUMS.txt").write_text(f"{hashlib.sha256(candidate.read_bytes()).hexdigest()}  {candidate.name}\n", encoding="ascii")
+    (out / "TEST-ONLY.txt").write_text("UNSIGNED. CI identity validation only. Not a published release. Do not distribute or bypass security warnings.\n", encoding="utf-8")
+    print("NSIS production identity: independent registry, cross-channel refusal, locked/same-candidate upgrade and non-destructive uninstall passed")
+
 def main():
     if os.name!="nt" or sys.maxsize<2**32 or len(sys.argv)!=2:
         raise SystemExit("Windows x64 and a source ZIP path are required")
@@ -244,6 +342,8 @@ def main():
             if (directory/"AI-Security-by-Paker.exe").exists() or (directory/"Uninstall.exe").exists() or sentinel.read_text()!="harmless":
                 raise SystemExit("Uninstall incomplete or removed unknown file")
             print("NSIS preview install, same-channel reinstall and non-destructive uninstall passed")
+    if os.environ.get("GITHUB_ACTIONS")=="true":
+        candidate_identity_smoke(makensis, setup)
     digest=hashlib.sha256(setup.read_bytes()).hexdigest()
     (out/"SHA256SUMS.txt").write_text(f"{digest}  {setup.name}\n",encoding="ascii")
     (out/"TEST-ONLY.txt").write_text("UNSIGNED DEVELOPMENT PREVIEW. Not stable, not for automatic distribution. Keep existing antivirus. Do not bypass security warnings.\n",encoding="utf-8")

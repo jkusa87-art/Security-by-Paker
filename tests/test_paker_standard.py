@@ -84,6 +84,22 @@ class PakerStandardTests(unittest.TestCase):
         self.assertEqual(struct.unpack("<HHH",ico[:6]),(0,1,6))
         self.assertIn('security.ico',(ROOT/'installer/preview.nsi').read_text(encoding='utf-8-sig'))
         self.assertIn('android:icon="@mipmap/ic_launcher"',(ROOT/'android/app/src/main/AndroidManifest.xml').read_text())
+    def test_candidate_nsis_identity_is_separate_and_test_only(self):
+        script=(ROOT/'installer/preview.nsi').read_text(encoding='utf-8-sig')
+        candidate, preview=script.split('!ifdef PAKER_RELEASE_CANDIDATE',1)[1].split('!else',1)
+        preview=preview.split('!endif',1)[0]
+        self.assertIn(build_windows.RELEASE_KEY, candidate)
+        self.assertNotIn(build_windows.PREVIEW_KEY, candidate)
+        self.assertIn(build_windows.PREVIEW_KEY, preview)
+        self.assertIn('paker-security-release.id', candidate)
+        self.assertIn('paker-security-preview.id', preview)
+        self.assertIn('UNSIGNED-release-candidate.exe', candidate)
+        self.assertIn('UNSIGNED-test-setup.exe', preview)
+        self.assertIn('StrCmp $1 "${MARKER_VALUE}" install wrongdir', script)
+        with patch.dict(build_windows.os.environ, {'GITHUB_ACTIONS':'true','RUNNER_ENVIRONMENT':'self-hosted'}, clear=True):
+            with self.assertRaises(RuntimeError):
+                build_windows.candidate_identity_smoke(Path('unused'), Path('unused'))
+
     def test_nsis_locales_and_exact_uninstall(self):
         script=(ROOT/'installer/preview.nsi').read_text(encoding='utf-8-sig')
         langs=[line for line in script.splitlines() if line.startswith('!insertmacro MUI_LANGUAGE ')]
