@@ -1,0 +1,192 @@
+﻿; Unsigned, isolated per-user candidate only. Do not list as a stable update.
+Unicode true
+ManifestDPIAware true
+!include "MUI2.nsh"
+!include "x64.nsh"
+!include "FileFunc.nsh"
+!include "LogicLib.nsh"
+!include "nsDialogs.nsh"
+!define VERSION "0.20.0-beta.1"
+!define KEY "Software\Microsoft\Windows\CurrentVersion\Uninstall\PakerSecurityPreviewNSIS"
+!define GROUP "$SMPROGRAMS\PakerSoft\AI Security Preview"
+Name "AI Security by Paker (Preview)"
+OutFile "..\release-preview\AI-Security-by-Paker-0.20.0-beta.1-Windows-x64-UNSIGNED-test-setup.exe"
+InstallDir "$LOCALAPPDATA\Programs\AI Security by Paker NSIS Preview"
+InstallDirRegKey HKCU "${KEY}" "InstallLocation"
+RequestExecutionLevel user
+SetCompressor /SOLID lzma
+BrandingText "PakerSoft.com | ${VERSION}"
+VIProductVersion "0.20.0.1"
+VIAddVersionKey "ProductName" "AI Security by Paker (Preview)"
+VIAddVersionKey "CompanyName" "Paker"
+VIAddVersionKey "FileDescription" "AI Security by Paker unsigned test setup"
+VIAddVersionKey "LegalCopyright" "Copyright © 2026 jkusa87-art – GPL v3"
+VIAddVersionKey "FileVersion" "${VERSION}"
+VIAddVersionKey "ProductVersion" "${VERSION}"
+!define MUI_ICON "..\shared\assets\security.ico"
+!define MUI_UNICON "..\shared\assets\security.ico"
+!define MUI_ABORTWARNING
+!define MUI_WELCOMEPAGE_TITLE "$(T_APP)"
+!define MUI_WELCOMEPAGE_TEXT "$(T_WARNING)"
+!insertmacro MUI_PAGE_WELCOME
+Page custom LangPageShow LangPageLeave
+!insertmacro MUI_PAGE_LICENSE "..\LICENSE.txt"
+!insertmacro MUI_PAGE_DIRECTORY
+!insertmacro MUI_PAGE_INSTFILES
+!define MUI_FINISHPAGE_RUN "$INSTDIR\AI-Security-by-Paker.exe"
+; Interactive finish page defaults to launching the app; user can uncheck.
+!insertmacro MUI_PAGE_FINISH
+!insertmacro MUI_UNPAGE_CONFIRM
+!insertmacro MUI_UNPAGE_INSTFILES
+
+!define LP_FULL
+!insertmacro MUI_LANGUAGE "English"
+!insertmacro MUI_LANGUAGE "Polish"
+!insertmacro MUI_LANGUAGE "German"
+!insertmacro MUI_LANGUAGE "French"
+!insertmacro MUI_LANGUAGE "Spanish"
+!insertmacro MUI_LANGUAGE "Italian"
+!insertmacro MUI_LANGUAGE "PortugueseBR"
+!insertmacro MUI_LANGUAGE "Dutch"
+!insertmacro MUI_LANGUAGE "Czech"
+!insertmacro MUI_LANGUAGE "Slovak"
+!insertmacro MUI_LANGUAGE "Ukrainian"
+!insertmacro MUI_LANGUAGE "Russian"
+!insertmacro MUI_LANGUAGE "Turkish"
+!insertmacro MUI_LANGUAGE "SimpChinese"
+!include "langpage.nsh"
+!include "brand.nsh"
+
+Function .onInit
+  SetShellVarContext current
+  ${IfNot} ${RunningX64}
+    MessageBox MB_ICONSTOP "$(T_X64)"
+    SetErrorLevel 1
+    Abort
+  ${EndIf}
+  Call LangParse
+FunctionEnd
+
+; OPEN_EXISTING + exclusive write access, but no truncation or modification.
+; A loaded DLL/PYD, read-only file or other inaccessible payload stops the
+; upgrade before the first extraction. Do not terminate any user's processes.
+Function CheckWritable
+  retry_write_check:
+    StrCpy $3 12
+  try_write_check:
+    IfFileExists "$0" 0 writable_done
+    System::Call 'kernel32::CreateFileW(w r0, i 0x40000000, i 0, p 0, i 3, i 0x80, p 0) p .r1 ?e'
+    Pop $4
+    IntCmp $1 -1 blocked_write_check
+    System::Call 'kernel32::CloseHandle(p r1)'
+    Goto writable_done
+  blocked_write_check:
+    ; A process may still be shutting down, or a scanner may be briefly
+    ; reading a file. Bounded automatic retries; never force termination.
+    StrCmp $4 5 wait_write_check
+    StrCmp $4 32 wait_write_check
+    StrCmp $4 33 wait_write_check
+    StrCmp $4 1224 wait_write_check show_blocked
+  wait_write_check:
+    IntCmp $3 0 show_blocked
+    IntOp $3 $3 - 1
+    Sleep 250
+    Goto try_write_check
+  show_blocked:
+    DetailPrint "$0 (Win32: $4)"
+    IfSilent blocked_abort
+    MessageBox MB_ICONEXCLAMATION|MB_RETRYCANCEL "$(T_LOCKED)$\r$\n$\r$\n$0$\r$\nWin32: $4" IDRETRY retry_write_check
+  blocked_abort:
+    SetErrorLevel 3
+    Abort
+  writable_done:
+FunctionEnd
+
+Section "Preview"
+  SetShellVarContext current
+  ; An existing nonempty directory is not an update target unless it contains
+  ; this dedicated preview identity. Never remove unknown files.
+  IfFileExists "$INSTDIR\*.*" 0 install
+  IfFileExists "$INSTDIR\paker-security-preview.id" 0 wrongdir
+  ClearErrors
+  FileOpen $0 "$INSTDIR\paker-security-preview.id" r
+  IfErrors wrongdir
+  FileRead $0 $1
+  FileClose $0
+  StrCmp $1 "PAKER-SECURITY-NSIS-PREVIEW-1" install wrongdir
+  wrongdir:
+    IfSilent +2 0
+    MessageBox MB_ICONSTOP "$(T_DIRECTORY)"
+    SetErrorLevel 2
+    Abort
+  install:
+    ; Check every existing file that we will overwrite, including installer
+    ; metadata. The generated list is exact, not a recursive scan of user data.
+    !include "payload-preflight.nsh"
+    StrCpy $0 "$INSTDIR\paker-security-preview.id"
+    Call CheckWritable
+    StrCpy $0 "$INSTDIR\Uninstall.exe"
+    Call CheckWritable
+    ; A file may become locked after the preflight. NSIS try-mode sets an
+    ; error flag on skipped writes; each operation immediately checks it.
+    ; Never offer an Ignore option or register an incomplete install as OK.
+    SetOverwrite try
+    StrCpy $0 "$INSTDIR"
+    ClearErrors
+    SetOutPath "$INSTDIR"
+    IfErrors write_failed
+    !include "payload-install.nsh"
+    StrCpy $0 "$INSTDIR"
+    ClearErrors
+    SetOutPath "$INSTDIR"
+    IfErrors write_failed
+    StrCpy $0 "$INSTDIR\paker-security-preview.id"
+    ClearErrors
+    FileOpen $2 "$0" w
+    IfErrors write_failed
+    FileWrite $2 "PAKER-SECURITY-NSIS-PREVIEW-1"
+    IfErrors marker_write_failed
+    FileClose $2
+    IfErrors write_failed
+    StrCpy $0 "$INSTDIR\Uninstall.exe"
+    ClearErrors
+    WriteUninstaller "$0"
+    IfErrors write_failed
+    CreateDirectory "${GROUP}"
+    !insertmacro ClearPreviewShortcuts
+    CreateShortCut "${GROUP}\$(T_APP).lnk" "$INSTDIR\AI-Security-by-Paker.exe"
+    WriteRegStr HKCU "${KEY}" "DisplayName" "$(T_APP) (Preview)"
+    WriteRegStr HKCU "${KEY}" "Publisher" "Paker"
+    WriteRegStr HKCU "${KEY}" "DisplayVersion" "${VERSION}"
+    WriteRegStr HKCU "${KEY}" "DisplayIcon" '"$INSTDIR\AI-Security-by-Paker.exe",0'
+    WriteRegStr HKCU "${KEY}" "InstallLocation" "$INSTDIR"
+    WriteRegStr HKCU "${KEY}" "UninstallString" '"$INSTDIR\Uninstall.exe"'
+    WriteRegDWORD HKCU "${KEY}" "NoModify" 1
+    WriteRegDWORD HKCU "${KEY}" "NoRepair" 1
+    Goto install_done
+  marker_write_failed:
+    FileClose $2
+  write_failed:
+    IfSilent write_abort
+    MessageBox MB_ICONSTOP "$(T_WRITE_FAILED)$\r$\n$\r$\n$0"
+  write_abort:
+    SetErrorLevel 4
+    Abort
+  install_done:
+SectionEnd
+
+Section "Uninstall"
+  SetShellVarContext current
+  ; Remove only the package manifest's exact files and empty directories.
+  !include "payload-uninstall.nsh"
+  Delete "$INSTDIR\paker-security-preview.id"
+  Delete "$INSTDIR\Uninstall.exe"
+  ReadRegStr $0 HKCU "${KEY}" "InstallLocation"
+  StrCmp $0 "$INSTDIR" 0 done
+    !insertmacro ClearPreviewShortcuts
+    RMDir "${GROUP}"
+    RMDir "$SMPROGRAMS\PakerSoft"
+    DeleteRegKey HKCU "${KEY}"
+  done:
+  RMDir "$INSTDIR"
+SectionEnd

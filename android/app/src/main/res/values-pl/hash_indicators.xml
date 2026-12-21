@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="hash_db_count">SHA-256: %1$d wbudowane · %2$d niezweryfikowane + EICAR (test)</string>
+    <string name="hash_db_historical">Wbudowane wskaźniki badawcze (NCSC 2021 i zbiór ESET) nie są aktualną bazą zagrożeń. Ręczny import zastępuje poprzednią listę i pozostaje lokalnie na urządzeniu. Lista nie jest zweryfikowana. Brak trafienia nie oznacza bezpieczeństwa.</string>
+    <string name="hash_db_source">Źródła i licencja wskaźników</string>
+    <string name="hash_db_attribution">Brytyjskie National Cyber Security Centre (NCSC), raport Hexed Noodle, 26 lipca 2021. Dwa historyczne skróty SHA-256 dla Androida. Brak powiązania z NCSC i rekomendacji NCSC.\n\nContains public sector information licensed under the Open Government Licence v3.0.\n\nRaport: https://www.ncsc.gov.uk/static-assets/documents/malware-analysis-reports/hexed-noodle/NCSC-MAR-Hexed-Noodle.pdf\n\nLicencja: https://www.nationalarchives.gov.uk/doc/open-government-licence/version/3/\n\nESET Research: 49 wskaźników SHA-256 z pięciu folderów badań dotyczących Androida, migawka zweryfikowana 21 grudnia 2026. BSD-2-Clause. Brak powiązania, rekomendacji i automatycznej aktualizacji tej bazy.\nŹródło: https://github.com/eset/malware-ioc</string>
+    <string name="hash_db_clear">Usuń importowaną listę</string>
+    <string name="hash_db_clear_confirm">Usunąć wszystkie ręcznie importowane wskaźniki? Wbudowane wskaźniki i pozostałe ustawienia ochrony pozostaną bez zmian.</string>
+    <string name="hash_db_loading">Wczytywanie lokalnej listy wskaźników…</string>
+    <string name="hash_db_local_error">Nie można odczytać zapisanej listy. Dostępne są tylko wbudowane wskaźniki. Zaimportuj ponownie lub usuń uszkodzoną listę.</string>
+    <string name="hash_db_saved">Lista ręczna zapisana na urządzeniu</string>
+    <string name="hash_db_removed">Lista ręczna usunięta</string>
+    <string name="hash_db_presentation_reset">Zmiana wyglądu lub języka wyczyści bieżące wyniki. Zapisana lista pozostanie. Kontynuować?</string>
+    <string name="hash_db_license_error">Nie można wyświetlić dołączonej licencji ESET.</string>
+</resources>

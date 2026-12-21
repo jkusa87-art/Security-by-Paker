@@ -1,0 +1,20 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+  <string name="app_name">Ochrona AI by Paker</string>
+  <string name="tab_scan">Skanowanie</string>
+  <string name="tab_engines">Silniki i bazy</string>
+  <string name="tab_protection">Narzędzia ochrony</string>
+  <string name="theme_label">Motyw</string>
+  <string name="language_label">Język</string>
+  <string name="system_language">Język systemu</string>
+  <string name="family_apps">Aplikacje Paker</string>
+  <string name="feedback">Prześlij uwagi</string>
+  <string name="close_settings">Zamknij</string>
+  <string name="settings_site">Strona programu</string>
+  <string name="presentation_reset">Zmiana wyglądu lub języka wyczyści bieżące wyniki i wczytaną listę skrótów. Kontynuować?</string>
+  <string name="system">Systemowy</string>
+  <string name="light">Jasny</string>
+  <string name="dark">Ciemny</string>
+  <string name="settings">Ustawienia</string>
+  <string name="about">O programie</string>
+</resources>

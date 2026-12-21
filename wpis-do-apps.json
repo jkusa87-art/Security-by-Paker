@@ -1,0 +1,29 @@
+{
+  "id": "security",
+  "name": "Ochrona AI by Paker",
+  "nameEn": "AI Security by Paker",
+  "version": "0.20.0-beta.1",
+  "status": "development-only",
+  "platforms": [],
+  "downloads": [],
+  "note": "Draft only. Do not copy to the public catalog until release checks pass.",
+  "names": {
+    "en": "AI Security by Paker",
+    "pl": "Ochrona AI by Paker",
+    "de": "KI-Sicherheit by Paker",
+    "fr": "Sécurité IA by Paker",
+    "es": "Seguridad IA by Paker",
+    "it": "Sicurezza IA by Paker",
+    "pt": "Segurança IA by Paker",
+    "nl": "AI-beveiliging by Paker",
+    "cs": "Zabezpečení AI by Paker",
+    "sk": "Ochrana AI by Paker",
+    "uk": "Захист ШІ by Paker",
+    "ru": "Защита ИИ by Paker",
+    "tr": "YZ Güvenliği by Paker",
+    "zh": "AI 安全防护 by Paker"
+  },
+  "section": "bezpieczenstwo",
+  "icon": "https://jkusa87-art.github.io/img/security.png",
+  "anim": "https://jkusa87-art.github.io/img/security-anim.webp"
+}

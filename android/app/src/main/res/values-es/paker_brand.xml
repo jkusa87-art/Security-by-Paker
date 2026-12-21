@@ -1,0 +1,20 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+  <string name="app_name">Seguridad IA by Paker</string>
+  <string name="tab_scan">Análisis</string>
+  <string name="tab_engines">Motores y bases</string>
+  <string name="tab_protection">Herramientas de protección</string>
+  <string name="theme_label">Tema</string>
+  <string name="language_label">Idioma</string>
+  <string name="system_language">Idioma del sistema</string>
+  <string name="family_apps">Aplicaciones Paker</string>
+  <string name="feedback">Comentarios</string>
+  <string name="close_settings">Cerrar</string>
+  <string name="settings_site">Sitio del producto</string>
+  <string name="presentation_reset">El cambio borrará los resultados y la lista de hashes importada. ¿Continuar?</string>
+  <string name="system">Sistema</string>
+  <string name="light">Claro</string>
+  <string name="dark">Oscuro</string>
+  <string name="settings">Ajustes</string>
+  <string name="about">Acerca de</string>
+</resources>

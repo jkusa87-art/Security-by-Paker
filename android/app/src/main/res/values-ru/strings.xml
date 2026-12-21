@@ -1,0 +1,35 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+  <string name="subtitle">Локальный сканер безопасности</string>
+  <string name="warning">Ранняя альфа · оставьте антивирус включённым.</string>
+  <string name="files">Выбрать файлы</string>
+  <string name="cancel">Отмена</string>
+  <string name="hashes">Импорт хешей</string>
+  <string name="engine_off">Без ClamAV — только хеши</string>
+  <string name="unknown">Неизвестно</string>
+  <string name="review">Требует проверки</string>
+  <string name="test">Тестовый файл</string>
+  <string name="incomplete">Неполный</string>
+  <string name="skipped">Пропущено</string>
+  <string name="cancelled">Отменено</string>
+  <string name="ready">Готово</string>
+  <string name="scanning">Сканирование…</string>
+  <string name="size">Байты</string>
+  <string name="detail">Подробности</string>
+  <string name="ai_lab">AI Lab (экспериментально)</string>
+  <string name="ai_warning">Синтетический профиль байтов, не вероятность вредоносного ПО</string>
+  <string name="ai_score">Оценка AI Lab</string>
+  <string name="ai_unavailable">AI-анализ недоступен</string>
+    <string name="url_check">Проверить ссылку с ИИ</string>
+    <string name="url_prompt">Вставьте полную HTTP(S) URL (не будет открыта или сохранена).</string>
+    <string name="url_error">URL не поддерживается или модель недоступна.</string>
+    <string name="url_high_signal">Сильный сигнал фишинга</string>
+    <string name="url_review">Проверьте ссылку</string>
+    <string name="url_low_signal">Низкий сигнал (не гарантирует безопасность)</string>
+    <string name="url_score">Оценка модели</string>
+    <string name="url_caveat">Только офлайн-анализ текста. Низкая оценка не гарантирует безопасность. Не вводите пароли на подозрительных сайтах.</string>
+    <string name="url_credentials">Учётные данные в URL</string>
+    <string name="url_ip_literal">IP-адрес в качестве хоста</string>
+    <string name="url_host_punycode">Интернациональный домен (Punycode)</string>
+    <string name="url_explicit_port">Явный порт</string>
+</resources>

@@ -1,0 +1,35 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+  <string name="subtitle">Scanner de segurança local</string>
+  <string name="warning">Alfa inicial · mantenha o antivírus ativo.</string>
+  <string name="files">Escolher arquivos</string>
+  <string name="cancel">Cancelar</string>
+  <string name="hashes">Importar hashes</string>
+  <string name="engine_off">Sem ClamAV — apenas hashes</string>
+  <string name="unknown">Desconhecido</string>
+  <string name="review">Revisar</string>
+  <string name="test">Arquivo de teste</string>
+  <string name="incomplete">Incompleto</string>
+  <string name="skipped">Ignorado</string>
+  <string name="cancelled">Cancelado</string>
+  <string name="ready">Pronto</string>
+  <string name="scanning">Analisando…</string>
+  <string name="size">Bytes</string>
+  <string name="detail">Detalhes</string>
+  <string name="ai_lab">Laboratório IA (experimental)</string>
+  <string name="ai_warning">Perfil sintético de bytes, não probabilidade de malware</string>
+  <string name="ai_score">Pontuação do laboratório IA</string>
+  <string name="ai_unavailable">Análise IA indisponível</string>
+    <string name="url_check">Verificar link com IA</string>
+    <string name="url_prompt">Cole um URL HTTP(S) completo (não será aberto nem salvo).</string>
+    <string name="url_error">URL incompatível ou modelo indisponível.</string>
+    <string name="url_high_signal">Sinal alto de phishing</string>
+    <string name="url_review">Revise o link</string>
+    <string name="url_low_signal">Sinal baixo (não prova segurança)</string>
+    <string name="url_score">Pontuação do modelo</string>
+    <string name="url_caveat">Apenas análise textual offline. Uma pontuação baixa não garante segurança. Não insira credenciais em sites suspeitos.</string>
+    <string name="url_credentials">Credenciais no URL</string>
+    <string name="url_ip_literal">Endereço IP como host</string>
+    <string name="url_host_punycode">Domínio internacionalizado (Punycode)</string>
+    <string name="url_explicit_port">Porta explícita</string>
+</resources>

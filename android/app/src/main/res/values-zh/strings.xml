@@ -1,0 +1,35 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+  <string name="subtitle">本地安全扫描器</string>
+  <string name="warning">早期测试版 · 请保持现有杀毒软件启用。</string>
+  <string name="files">选择文件</string>
+  <string name="cancel">取消</string>
+  <string name="hashes">导入哈希列表</string>
+  <string name="engine_off">无 ClamAV — 仅哈希检查</string>
+  <string name="unknown">未知</string>
+  <string name="review">需要审查</string>
+  <string name="test">测试文件</string>
+  <string name="incomplete">不完整</string>
+  <string name="skipped">已跳过</string>
+  <string name="cancelled">已取消</string>
+  <string name="ready">就绪</string>
+  <string name="scanning">扫描中…</string>
+  <string name="size">字节</string>
+  <string name="detail">详情</string>
+  <string name="ai_lab">AI 实验室（实验功能）</string>
+  <string name="ai_warning">合成字节特征，不代表恶意软件概率</string>
+  <string name="ai_score">AI 实验室评分</string>
+  <string name="ai_unavailable">AI 分析不可用</string>
+    <string name="url_check">用 AI 检查链接</string>
+    <string name="url_prompt">粘贴完整 HTTP(S) 链接（不会打开或保存）。</string>
+    <string name="url_error">不支持的 URL 或模型不可用。</string>
+    <string name="url_high_signal">强网络钓鱼信号</string>
+    <string name="url_review">请核查链接</string>
+    <string name="url_low_signal">低信号（不代表安全）</string>
+    <string name="url_score">模型分数</string>
+    <string name="url_caveat">仅离线文本分析。低分不保证安全。不要在可疑网站输入登录信息。</string>
+    <string name="url_credentials">URL 含登录凭据</string>
+    <string name="url_ip_literal">使用 IP 地址作为主机</string>
+    <string name="url_host_punycode">国际化域名（Punycode）</string>
+    <string name="url_explicit_port">显式端口</string>
+</resources>

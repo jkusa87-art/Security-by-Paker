@@ -1,0 +1,20 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+  <string name="app_name">Захист ШІ by Paker</string>
+  <string name="tab_scan">Сканування</string>
+  <string name="tab_engines">Модулі й бази</string>
+  <string name="tab_protection">Інструменти захисту</string>
+  <string name="theme_label">Тема</string>
+  <string name="language_label">Мова</string>
+  <string name="system_language">Мова системи</string>
+  <string name="family_apps">Програми Paker</string>
+  <string name="feedback">Відгук</string>
+  <string name="close_settings">Закрити</string>
+  <string name="settings_site">Сайт програми</string>
+  <string name="presentation_reset">Зміна очистить результати сеансу та імпортований список хешів. Продовжити?</string>
+  <string name="system">Системна</string>
+  <string name="light">Світла</string>
+  <string name="dark">Темна</string>
+  <string name="settings">Налаштування</string>
+  <string name="about">Про програму</string>
+</resources>

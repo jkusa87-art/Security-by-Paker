@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="hash_db_count">SHA-256: %1$d built-in · %2$d unverified + EICAR (test)</string>
+    <string name="hash_db_historical">Built-in research indicators (NCSC 2021 and ESET snapshot) are not a current threat database. Manual imports replace the previous list and remain offline on this device. They are not verified. No match is not proof of safety.</string>
+    <string name="hash_db_source">Indicator sources and licence</string>
+    <string name="hash_db_attribution">UK National Cyber Security Centre (NCSC), Hexed Noodle, 26 July 2021. Two historical Android SHA-256 indicators. No affiliation or endorsement.\n\nContains public sector information licensed under the Open Government Licence v3.0.\n\nReport: https://www.ncsc.gov.uk/static-assets/documents/malware-analysis-reports/hexed-noodle/NCSC-MAR-Hexed-Noodle.pdf\n\nLicence: https://www.nationalarchives.gov.uk/doc/open-government-licence/version/3/\n\nESET Research: 49 SHA-256 indicators from five Android-related research folders, snapshot verified 21 December 2026. BSD-2-Clause. No affiliation, endorsement or automated feed.\nSource: https://github.com/eset/malware-ioc</string>
+    <string name="hash_db_clear">Clear imported list</string>
+    <string name="hash_db_clear_confirm">Remove all manually imported indicators? Built-in indicators and other protection settings are not affected.</string>
+    <string name="hash_db_loading">Loading local indicator list…</string>
+    <string name="hash_db_local_error">Could not read the saved manual list. Only built-in indicators are available. Re-import or clear the damaged list.</string>
+    <string name="hash_db_saved">Manual list saved on this device</string>
+    <string name="hash_db_removed">Manual list cleared</string>
+    <string name="hash_db_presentation_reset">Changing presentation clears current scan results. The saved manual list remains. Continue?</string>
+    <string name="hash_db_license_error">Could not display the bundled ESET licence.</string>
+</resources>

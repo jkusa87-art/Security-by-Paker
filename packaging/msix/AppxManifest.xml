@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Development-only identity. Never submit this package to Partner Center. -->
+<Package xmlns="http://schemas.microsoft.com/appx/manifest/foundation/windows10"
+         xmlns:uap="http://schemas.microsoft.com/appx/manifest/uap/windows10"
+         xmlns:rescap="http://schemas.microsoft.com/appx/manifest/foundation/windows10/restrictedcapabilities"
+         IgnorableNamespaces="uap rescap">
+  <Identity Name="PakerSoft.AISecurity.Development"
+            Publisher="CN=PakerSoft Development Test Only"
+            Version="0.20.0.0" ProcessorArchitecture="x64"/>
+  <Properties>
+    <DisplayName>AI Security by Paker (MSIX Preview)</DisplayName>
+    <PublisherDisplayName>PakerSoft (Development)</PublisherDisplayName>
+    <Logo>Assets\StoreLogo.png</Logo>
+  </Properties>
+  <Dependencies>
+    <TargetDeviceFamily Name="Windows.Desktop" MinVersion="10.0.19041.0" MaxVersionTested="10.0.26100.0"/>
+  </Dependencies>
+  <Resources>
+    <Resource Language="en-us"/>
+  </Resources>
+  <Applications>
+    <Application Id="PakerSecurity" Executable="App\AI-Security-by-Paker.exe" EntryPoint="Windows.FullTrustApplication">
+      <uap:VisualElements DisplayName="AI Security by Paker (MSIX Preview)"
+                          Description="Local security scanner - development preview, not a replacement antivirus"
+                          BackgroundColor="transparent"
+                          Square150x150Logo="Assets\Square150x150Logo.png"
+                          Square44x44Logo="Assets\Square44x44Logo.png"/>
+    </Application>
+  </Applications>
+  <Capabilities>
+    <rescap:Capability Name="runFullTrust"/>
+  </Capabilities>
+</Package>

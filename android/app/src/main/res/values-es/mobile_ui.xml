@@ -1,0 +1,10 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="mobile_scan">Análisis</string>
+    <string name="mobile_bases">Bases</string>
+    <string name="mobile_tools">Herramientas</string>
+    <string name="mobile_ready">Listo para analizar</string>
+    <string name="mobile_empty">Selecciona un archivo para ver el resultado.</string>
+    <string name="mobile_beta">Prueba beta · mantén activa la protección.</string>
+    <string name="mobile_unknown">Desconocido no significa seguro.</string>
+</resources>

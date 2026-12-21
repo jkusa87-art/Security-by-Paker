@@ -1,0 +1,252 @@
+"""Build and smoke-test the unsigned x64 Windows preview; no publishing or signing."""
+from __future__ import annotations
+import hashlib
+import json
+import importlib.metadata as md
+import os
+from pathlib import Path
+import shutil
+import subprocess
+import sys
+import tempfile
+
+ROOT=Path(__file__).resolve().parents[1]
+VERSION="0.20.0-beta.1"
+
+def run(*args,timeout=600,env=None):
+    subprocess.run([str(x) for x in args],cwd=ROOT,check=True,timeout=timeout,env=env)
+
+def notice_files(target):
+    notices=target/"Third-party-licenses"
+    notices.mkdir()
+    # Bundle license/notice files present in the distribution metadata. Record exact
+    # installed versions. This is not a substitute for a redistribution/legal audit.
+    names=("pyinstaller","pyinstaller-hooks-contrib","cryptography","yara-python","cffi",
+           "pycparser","altgraph","packaging","pefile","pywin32-ctypes","setuptools")
+    records=[]
+    for name in names:
+        try: d=md.distribution(name)
+        except md.PackageNotFoundError: continue
+        records.append(f"{name}=={d.version}")
+        for f in d.files or ():
+            lower=str(f).lower()
+            if ".dist-info/" not in lower or not any(x in lower for x in ("license","copying","notice","authors")):
+                continue
+            src=Path(d.locate_file(f))
+            if src.is_file():
+                dest=notices/name/Path(*f.parts[1:])
+                dest.parent.mkdir(parents=True,exist_ok=True)
+                shutil.copyfile(src,dest)
+    base=Path(sys.base_prefix)
+    for file in ("LICENSE.txt","LICENSE","tcl/tcl8.6/license.terms","tcl/tk8.6/license.terms"):
+        p=base/file
+        if p.is_file():
+            d=notices/"Python-Tcl-Tk"/file
+            d.parent.mkdir(parents=True,exist_ok=True);shutil.copyfile(p,d)
+    (notices/"build-dependencies.txt").write_text("\n".join(records)+"\n",encoding="utf-8")
+    (notices/"build-dependencies.json").write_text(json.dumps(
+        {"scope":"Python build environment only; not a complete SBOM",
+         "packages":[{"name":r.split("==")[0],"version":r.split("==")[1]} for r in records]},
+         indent=2)+"\n",encoding="utf-8")
+    for n in ("LICENSE.txt","NOTICE.md","THIRD-PARTY-NOTICES.txt","PRIVACY.md","README.md","README.en.md"):
+        shutil.copyfile(ROOT/n,target/n)
+
+def clam_smoke(exe, env, verify_cli=False):
+    # External dependency is test-only; never copied into the distribution.
+    engine=os.environ.get("PAKER_CI_CLAMSCAN")
+    if not engine:
+        return
+    run(exe,"--smoke-freshclam",Path(engine).resolve(strict=True),timeout=45,env=env)
+    print("FreshClam official sibling probe passed (offline)")
+    with tempfile.TemporaryDirectory() as tmp:
+        base=Path(tmp)
+        database=base/"database"
+        database.mkdir()
+        marker=b"PAKER-HARMLESS-INTEGRATION-MARKER-932753"
+        (database/"synthetic.ndb").write_text("Paker.CI.Harmless:0:*:"+marker.hex()+"\n",encoding="ascii")
+        sample=base/"marker.txt"
+        sample.write_bytes(marker)
+        clean=base/"ordinary.txt"
+        clean.write_text("ordinary synthetic document",encoding="ascii")
+        run(exe,"--smoke-clam",Path(engine).resolve(strict=True),database,sample,clean,timeout=140,env=env)
+        print("ClamAV integration: synthetic match and conservative incomplete non-match passed")
+        if verify_cli:
+            proc=subprocess.run([sys.executable,"-m","shared","--clamav",str(Path(engine).resolve(strict=True)),
+                                 "--clamav-db",str(database),str(sample),str(clean)],
+                                cwd=ROOT,env=env,capture_output=True,encoding="utf-8",timeout=140)
+            payload=json.loads(proc.stdout)
+            assert proc.returncode==1 and [r["state"] for r in payload["results"]]==["detected","incomplete"]
+            assert payload["summary"]["limited_results"]==1 and payload["summary"]["execution_status"]=="incomplete"
+            print("ClamAV explicit CLI database and scan coverage summary passed")
+
+def nsis_payload(target):
+    """Emit exact paths from the built, local unsigned payload. Never recurse
+    over an installation directory when uninstalling."""
+    def nsis(value):
+        if any(c in value for c in '\r\n\0"'):
+            raise ValueError("unsupported payload path")
+        return value.replace("$","$$")
+    files=sorted(p for p in target.rglob("*") if p.is_file())
+    if not files or any(p.is_symlink() for p in target.rglob("*")):
+        raise ValueError("invalid preview payload")
+    install=[];preflight=[];uninstall=[];directories=set();last=None
+    sep=chr(92)
+    def win_path(path):
+        return nsis(Path(path).as_posix().replace("/",sep))
+    for p in files:
+        rel=p.relative_to(target)
+        parent=str(rel.parent)
+        dest="$INSTDIR" if parent=="." else "$INSTDIR"+sep+win_path(parent)
+        if dest!=last:
+            install.extend([f'StrCpy $0 "{dest}"','ClearErrors',f'SetOutPath "{dest}"','IfErrors write_failed']);last=dest
+        destination=f"$INSTDIR{sep}{win_path(rel)}"
+        preflight.extend([f'StrCpy $0 "{destination}"','Call CheckWritable'])
+        install.extend([f'StrCpy $0 "{destination}"','ClearErrors',f'File "{nsis(str(p.resolve()))}"','IfErrors write_failed'])
+        uninstall.append(f'Delete "{destination}"')
+        directories.update(str(d) for d in rel.parents if str(d)!=".")
+    for d in sorted(directories,key=lambda d:(len(Path(d).parts),d),reverse=True):
+        uninstall.append(f'RMDir "$INSTDIR{sep}{win_path(d)}"')
+    for name,rows in (("payload-preflight.nsh",preflight),("payload-install.nsh",install),("payload-uninstall.nsh",uninstall)):
+        (ROOT/"installer"/name).write_text("\n".join(rows)+"\n",encoding="utf-8-sig")
+    return len(files)
+
+def locked_install_smoke(setup, directory):
+    """Simulate the customer's locked _bz2.pyd; no modification is allowed
+    before rejecting an upgrade. Only runs inside the disposable CI install."""
+    import ctypes
+    from ctypes import wintypes
+    kernel=ctypes.WinDLL("kernel32",use_last_error=True)
+    create=kernel.CreateFileW
+    create.argtypes=[wintypes.LPCWSTR,wintypes.DWORD,wintypes.DWORD,
+                     wintypes.LPVOID,wintypes.DWORD,wintypes.DWORD,wintypes.HANDLE]
+    create.restype=wintypes.HANDLE
+    close=kernel.CloseHandle
+    close.argtypes=[wintypes.HANDLE]
+    close.restype=wintypes.BOOL
+    target=directory/"_internal"/"_bz2.pyd"
+    assert target.is_file(), "Expected the actual bundled _bz2.pyd"
+    # Change an earlier-extracted known file in the CI fixture. Overwriting it
+    # would expose a preflight that ran only after the installation started.
+    earlier=directory/"README.md"
+    original=earlier.read_bytes()
+    earlier.write_bytes(original+b"\nCI BEFORE LOCKED UPDATE\n")
+    def snapshot():
+        return {p.relative_to(directory).as_posix(): hashlib.sha256(p.read_bytes()).hexdigest()
+                for p in directory.rglob("*") if p.is_file()}
+    before=snapshot()
+    # Read sharing only denies write access, just as a busy runtime can do.
+    handle=create(str(target),0x80000000,1,None,3,0x80,None)
+    if handle==ctypes.c_void_p(-1).value:
+        raise ctypes.WinError(ctypes.get_last_error())
+    try:
+        proc=subprocess.run([str(setup),"/S","/LANG=1045",f"/D={directory}"],
+                            cwd=ROOT,timeout=180)
+        assert proc.returncode==3, f"Locked install returned {proc.returncode}, expected 3"
+    finally:
+        close(handle)
+    assert snapshot()==before, "Locked upgrade modified its installation directory"
+    print("Locked _bz2.pyd upgrade rejected before modifying any installed file")
+    # Also map the exact PE image as Windows does for loaded extensions,
+    # without invoking its initialization or executing any code from it.
+    load=kernel.LoadLibraryExW
+    load.argtypes=[wintypes.LPCWSTR,wintypes.HANDLE,wintypes.DWORD]
+    load.restype=wintypes.HMODULE
+    free=kernel.FreeLibrary
+    free.argtypes=[wintypes.HMODULE]
+    free.restype=wintypes.BOOL
+    module=load(str(target),None,1)  # DONT_RESOLVE_DLL_REFERENCES
+    if not module:
+        raise ctypes.WinError(ctypes.get_last_error())
+    try:
+        proc=subprocess.run([str(setup),"/S","/LANG=1033",f"/D={directory}"],
+                            cwd=ROOT,timeout=180)
+        assert proc.returncode==3, f"Mapped extension update returned {proc.returncode}, expected 3"
+    finally:
+        if not free(module):
+            raise ctypes.WinError(ctypes.get_last_error())
+    assert snapshot()==before, "Mapped extension upgrade modified the installation"
+    print("Mapped _bz2.pyd upgrade rejected before modifying any installed file")
+    # Keep a read-sharing lock during the beginning of a new install, then
+    # release it: setup should wait for the transient lock without user input.
+    import time
+    handle=create(str(target),0x80000000,1,None,3,0x80,None)
+    if handle==ctypes.c_void_p(-1).value:
+        raise ctypes.WinError(ctypes.get_last_error())
+    try:
+        proc=subprocess.Popen([str(setup),"/S","/LANG=1033",f"/D={directory}"],cwd=ROOT)
+        time.sleep(1.0)
+    finally:
+        close(handle)
+    with proc:
+        try:code=proc.wait(timeout=180)
+        except subprocess.TimeoutExpired:
+            proc.kill();proc.wait();raise
+        assert code==0, f"Transient lock update returned {code}"
+    assert earlier.read_bytes()==original
+    print("Upgrade succeeded with a transient _bz2.pyd lock released during setup")
+    return original
+
+
+def main():
+    if os.name!="nt" or sys.maxsize<2**32 or len(sys.argv)!=2:
+        raise SystemExit("Windows x64 and a source ZIP path are required")
+    archive=Path(sys.argv[1]).resolve(strict=True)
+    dist=ROOT/"dist"
+    target=dist/"AI-Security-by-Paker"
+    if target.exists() or (dist/"PakerSecurityWorker").exists():
+        raise SystemExit("Use a fresh build directory")
+    common=(sys.executable,"-m","PyInstaller","--noconfirm","--clean","--onedir","--noupx","--paths",ROOT,"--distpath",dist)
+    run(*common,"--windowed","--name","AI-Security-by-Paker","--icon",ROOT/"shared/assets/security.ico","--add-data","shared/assets/security-48.png:shared/assets","--add-data","shared/models:shared/models","dev/frozen_app.py")
+    run(*common,"--console","--name","PakerSecurityWorker","dev/frozen_worker.py")
+    shutil.move(str(dist/"PakerSecurityWorker"),str(target/"worker"))
+    notice_files(target)
+    shutil.copyfile(archive,target/archive.name)
+    exe=target/"AI-Security-by-Paker.exe"
+    with tempfile.TemporaryDirectory() as tmp:
+        env=os.environ.copy()
+        env["APPDATA"]=tmp
+        env["LOCALAPPDATA"]=tmp
+        run(exe,"--smoke-test",timeout=75,env=env)
+        clam_smoke(exe,env,verify_cli=True)
+    makensis=Path(os.environ["ProgramFiles(x86)"])/"NSIS"/"makensis.exe"
+    if not makensis.is_file():
+        fallback=shutil.which("makensis")
+        if not fallback:raise SystemExit("NSIS compiler unavailable")
+        makensis=Path(fallback)
+    (ROOT/"release-preview").mkdir(exist_ok=True)
+    print("NSIS manifest payload files:",nsis_payload(target))
+    run(makensis,ROOT/"installer/preview.nsi",timeout=600)
+    out=ROOT/"release-preview"
+    setup=out/f"AI-Security-by-Paker-{VERSION}-Windows-x64-UNSIGNED-test-setup.exe"
+    if not setup.is_file():raise SystemExit("Expected setup missing")
+    # Test installation and uninstallation in an isolated CI-selected directory.
+    # This applies only to CI's disposable temporary directory, never a user system.
+    if os.environ.get("GITHUB_ACTIONS")=="true":
+        with tempfile.TemporaryDirectory() as tmp:
+            directory=Path(tmp)/"installed"
+            run(setup,"/S","/LANG=1045",f"/D={directory}",timeout=180)
+            env=os.environ.copy();env["APPDATA"]=tmp;env["LOCALAPPDATA"]=tmp
+            run(directory/"AI-Security-by-Paker.exe","--smoke-test",timeout=75,env=env)
+            clam_smoke(directory/"AI-Security-by-Paker.exe",env)
+            # Same-channel overwrite (same candidate) and preservation of an
+            # unknown file across uninstall, not a production upgrade claim.
+            sentinel=directory/"user-note.txt";sentinel.write_text("harmless")
+            original_readme=locked_install_smoke(setup,directory)
+            run(setup,"/S","/LANG=1033",f"/D={directory}",timeout=180)
+            assert (directory/"README.md").read_bytes()==original_readme
+            print("Upgrade succeeded after releasing the locked library")
+            run(directory/"AI-Security-by-Paker.exe","--smoke-test",timeout=75,env=env)
+            run(directory/"Uninstall.exe","/S",timeout=150)
+            import time
+            for _ in range(50):
+                if not (directory/"AI-Security-by-Paker.exe").exists() and not (directory/"Uninstall.exe").exists():break
+                time.sleep(.2)
+            if (directory/"AI-Security-by-Paker.exe").exists() or (directory/"Uninstall.exe").exists() or sentinel.read_text()!="harmless":
+                raise SystemExit("Uninstall incomplete or removed unknown file")
+            print("NSIS preview install, same-channel reinstall and non-destructive uninstall passed")
+    digest=hashlib.sha256(setup.read_bytes()).hexdigest()
+    (out/"SHA256SUMS.txt").write_text(f"{digest}  {setup.name}\n",encoding="ascii")
+    (out/"TEST-ONLY.txt").write_text("UNSIGNED DEVELOPMENT PREVIEW. Not stable, not for automatic distribution. Keep existing antivirus. Do not bypass security warnings.\n",encoding="utf-8")
+    print("Windows unsigned test setup built; smoke test passed")
+if __name__=="__main__":
+    main()

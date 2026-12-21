@@ -1,0 +1,35 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+  <string name="subtitle">Lokale beveiligingsscanner</string>
+  <string name="warning">Vroege alfa · laat uw antivirus aan.</string>
+  <string name="files">Bestanden kiezen</string>
+  <string name="cancel">Annuleren</string>
+  <string name="hashes">Hashlijst importeren</string>
+  <string name="engine_off">Geen ClamAV — alleen hashes</string>
+  <string name="unknown">Onbekend</string>
+  <string name="review">Controleren</string>
+  <string name="test">Testbestand</string>
+  <string name="incomplete">Onvolledig</string>
+  <string name="skipped">Overgeslagen</string>
+  <string name="cancelled">Geannuleerd</string>
+  <string name="ready">Gereed</string>
+  <string name="scanning">Scannen…</string>
+  <string name="size">Bytes</string>
+  <string name="detail">Details</string>
+  <string name="ai_lab">AI-lab (experimenteel)</string>
+  <string name="ai_warning">Synthetisch byteprofiel, geen malwarekans</string>
+  <string name="ai_score">AI-labscore</string>
+  <string name="ai_unavailable">AI-analyse niet beschikbaar</string>
+    <string name="url_check">Link controleren met AI</string>
+    <string name="url_prompt">Plak een volledige HTTP(S)-URL (wordt niet geopend of opgeslagen).</string>
+    <string name="url_error">Niet-ondersteunde URL of model niet beschikbaar.</string>
+    <string name="url_high_signal">Sterk phishingsignaal</string>
+    <string name="url_review">Controleer de link</string>
+    <string name="url_low_signal">Laag signaal (geen bewijs van veiligheid)</string>
+    <string name="url_score">Modelscore</string>
+    <string name="url_caveat">Alleen offline tekstanalyse. Een lage score garandeert geen veiligheid. Voer geen inloggegevens in op verdachte sites.</string>
+    <string name="url_credentials">Inloggegevens in URL</string>
+    <string name="url_ip_literal">IP-adres als host</string>
+    <string name="url_host_punycode">Internationaal domein (Punycode)</string>
+    <string name="url_explicit_port">Expliciete poort</string>
+</resources>

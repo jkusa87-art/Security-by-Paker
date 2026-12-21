@@ -1,0 +1,10 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="mobile_scan">Tarama</string>
+    <string name="mobile_bases">Veritabanları</string>
+    <string name="mobile_tools">Araçlar</string>
+    <string name="mobile_ready">Taramaya hazır</string>
+    <string name="mobile_empty">Sonucu görmek için bir dosya seçin.</string>
+    <string name="mobile_beta">Beta testi · mevcut korumayı açık tutun.</string>
+    <string name="mobile_unknown">Bilinmeyen, güvenli demek değildir.</string>
+</resources>

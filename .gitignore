@@ -1,0 +1,30 @@
+__pycache__/
+*.pyc
+.gradle/
+build/
+local.properties
+*.apk
+*.keystore
+*.jks
+*.log
+preferences.json
+scan-report*.json
+# Never include vault data or temporary encrypted snapshots in source releases.
+*.pakervault
+.paker-vault-*.tmp
+# Never publish incident copies or recovered plaintext.
+*.paker-isolated
+*.paker-recovered
+.paker-isolation-*
+.paker-recovery-*
+# Private local feed state and temporary update files.
+.paker-indicators*
+
+# Local build products (never include in source archives).
+dist/
+release-preview/
+*.spec
+
+release-msix-preview/
+
+visual-output/

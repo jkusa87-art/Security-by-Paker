@@ -1,0 +1,2 @@
+# Optional verifier and local signed feed; pinned version used in local tests.
+cryptography==50.0.0

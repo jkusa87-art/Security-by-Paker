@@ -1,0 +1,10 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="mobile_scan">Skenování</string>
+    <string name="mobile_bases">Databáze</string>
+    <string name="mobile_tools">Nástroje</string>
+    <string name="mobile_ready">Připraveno ke skenování</string>
+    <string name="mobile_empty">Vyberte soubor a zobrazte výsledek.</string>
+    <string name="mobile_beta">Beta test · ponechte stávající ochranu zapnutou.</string>
+    <string name="mobile_unknown">Neznámý neznamená bezpečný.</string>
+</resources>

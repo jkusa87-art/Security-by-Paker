@@ -1,0 +1,10 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="mobile_scan">Сканування</string>
+    <string name="mobile_bases">Бази</string>
+    <string name="mobile_tools">Інструменти</string>
+    <string name="mobile_ready">Готово до сканування</string>
+    <string name="mobile_empty">Виберіть файл, щоб побачити результат.</string>
+    <string name="mobile_beta">Бета-тест · залишайте наявний захист увімкненим.</string>
+    <string name="mobile_unknown">Невідомий не означає безпечний.</string>
+</resources>

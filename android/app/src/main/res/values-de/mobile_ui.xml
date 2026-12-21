@@ -1,0 +1,10 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="mobile_scan">Scan</string>
+    <string name="mobile_bases">Datenbanken</string>
+    <string name="mobile_tools">Werkzeuge</string>
+    <string name="mobile_ready">Bereit zum Scannen</string>
+    <string name="mobile_empty">Wähle eine Datei, um das Ergebnis zu sehen.</string>
+    <string name="mobile_beta">Beta-Test · vorhandenen Schutz aktiv lassen.</string>
+    <string name="mobile_unknown">Unbekannt bedeutet nicht sicher.</string>
+</resources>

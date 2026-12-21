@@ -1,0 +1,20 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+  <string name="app_name">YZ Güvenliği by Paker</string>
+  <string name="tab_scan">Tarama</string>
+  <string name="tab_engines">Motorlar ve veritabanları</string>
+  <string name="tab_protection">Koruma araçları</string>
+  <string name="theme_label">Tema</string>
+  <string name="language_label">Dil</string>
+  <string name="system_language">Sistem dili</string>
+  <string name="family_apps">Paker uygulamaları</string>
+  <string name="feedback">Geri bildirim</string>
+  <string name="close_settings">Kapat</string>
+  <string name="settings_site">Ürün sitesi</string>
+  <string name="presentation_reset">Değişiklik tarama sonuçlarını ve içe aktarılan özet listesini temizler. Devam edilsin mi?</string>
+  <string name="system">Sistem</string>
+  <string name="light">Açık</string>
+  <string name="dark">Koyu</string>
+  <string name="settings">Ayarlar</string>
+  <string name="about">Hakkında</string>
+</resources>

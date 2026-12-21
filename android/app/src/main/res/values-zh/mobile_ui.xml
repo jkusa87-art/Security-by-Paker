@@ -1,0 +1,10 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="mobile_scan">扫描</string>
+    <string name="mobile_bases">数据库</string>
+    <string name="mobile_tools">工具</string>
+    <string name="mobile_ready">准备扫描</string>
+    <string name="mobile_empty">选择文件以查看结果。</string>
+    <string name="mobile_beta">测试版 · 请保持现有防护开启。</string>
+    <string name="mobile_unknown">未知不代表安全。</string>
+</resources>

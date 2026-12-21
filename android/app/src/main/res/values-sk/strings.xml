@@ -1,0 +1,35 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+  <string name="subtitle">Lokálny bezpečnostný skener</string>
+  <string name="warning">Raná alfa · ponechajte antivírus zapnutý.</string>
+  <string name="files">Vybrať súbory</string>
+  <string name="cancel">Zrušiť</string>
+  <string name="hashes">Importovať hashe</string>
+  <string name="engine_off">Bez ClamAV — iba hashe</string>
+  <string name="unknown">Neznámy</string>
+  <string name="review">Preveriť</string>
+  <string name="test">Testovací súbor</string>
+  <string name="incomplete">Neúplný</string>
+  <string name="skipped">Preskočený</string>
+  <string name="cancelled">Zrušený</string>
+  <string name="ready">Pripravené</string>
+  <string name="scanning">Kontrola…</string>
+  <string name="size">Bajty</string>
+  <string name="detail">Podrobnosti</string>
+  <string name="ai_lab">AI laboratórium (experimentálne)</string>
+  <string name="ai_warning">Syntetický bajtový profil, nie pravdepodobnosť malvéru</string>
+  <string name="ai_score">Skóre AI laboratória</string>
+  <string name="ai_unavailable">AI analýza nedostupná</string>
+    <string name="url_check">Skontrolovať odkaz s AI</string>
+    <string name="url_prompt">Vložte úplnú HTTP(S) URL (neotvorí sa ani neuloží).</string>
+    <string name="url_error">Nepodporovaná URL alebo nedostupný model.</string>
+    <string name="url_high_signal">Silný signál phishingu</string>
+    <string name="url_review">Preverte odkaz</string>
+    <string name="url_low_signal">Nízky signál (neznamená bezpečnosť)</string>
+    <string name="url_score">Skóre modelu</string>
+    <string name="url_caveat">Iba offline textová analýza. Nízke skóre nezaručuje bezpečnosť. Nezadávajte prihlasovacie údaje na podozrivých stránkach.</string>
+    <string name="url_credentials">Prihlasovacie údaje v URL</string>
+    <string name="url_ip_literal">IP adresa ako hostiteľ</string>
+    <string name="url_host_punycode">Medzinárodná doména (Punycode)</string>
+    <string name="url_explicit_port">Výslovný port</string>
+</resources>

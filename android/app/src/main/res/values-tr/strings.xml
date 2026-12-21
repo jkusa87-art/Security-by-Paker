@@ -1,0 +1,35 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+  <string name="subtitle">Yerel güvenlik tarayıcısı</string>
+  <string name="warning">Erken alfa · mevcut antivirüsü açık tutun.</string>
+  <string name="files">Dosya seç</string>
+  <string name="cancel">İptal</string>
+  <string name="hashes">Özet listesini içe aktar</string>
+  <string name="engine_off">ClamAV yok — sadece özet</string>
+  <string name="unknown">Bilinmiyor</string>
+  <string name="review">İnceleme gerekli</string>
+  <string name="test">Test dosyası</string>
+  <string name="incomplete">Eksik</string>
+  <string name="skipped">Atlandı</string>
+  <string name="cancelled">İptal edildi</string>
+  <string name="ready">Hazır</string>
+  <string name="scanning">Taranıyor…</string>
+  <string name="size">Bayt</string>
+  <string name="detail">Ayrıntılar</string>
+  <string name="ai_lab">AI Lab (deneysel)</string>
+  <string name="ai_warning">Sentetik bayt profili, zararlı yazılım olasılığı değil</string>
+  <string name="ai_score">AI Lab puanı</string>
+  <string name="ai_unavailable">AI analizi kullanılamıyor</string>
+    <string name="url_check">Bağlantıyı AI ile denetle</string>
+    <string name="url_prompt">Tam HTTP(S) URL yapıştırın (açılmaz veya kaydedilmez).</string>
+    <string name="url_error">Desteklenmeyen URL veya model kullanılamıyor.</string>
+    <string name="url_high_signal">Güçlü kimlik avı sinyali</string>
+    <string name="url_review">Bağlantıyı inceleyin</string>
+    <string name="url_low_signal">Düşük sinyal (güvenliği kanıtlamaz)</string>
+    <string name="url_score">Model puanı</string>
+    <string name="url_caveat">Yalnızca çevrimdışı metin analizi. Düşük puan güvenliği garanti etmez. Şüpheli sitelere giriş bilgilerinizi yazmayın.</string>
+    <string name="url_credentials">URL içinde kimlik bilgileri</string>
+    <string name="url_ip_literal">Ana makine olarak IP adresi</string>
+    <string name="url_host_punycode">Uluslararası alan adı (Punycode)</string>
+    <string name="url_explicit_port">Açık bağlantı noktası</string>
+</resources>

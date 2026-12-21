@@ -1,0 +1,31 @@
+plugins { id 'com.android.application' }
+android {
+    namespace 'io.github.jkusa87art.security'
+    compileSdk 35
+    buildFeatures { buildConfig true }
+    defaultConfig {
+        applicationId 'io.github.jkusa87art.security'
+        minSdk 26
+        targetSdk 35
+        versionCode 25
+        versionName '0.20.0-beta.1'
+        testInstrumentationRunner 'io.github.jkusa87art.security.RegressionInstrumentation'
+    }
+    // Pilot has a separate package ID and stays unsigned until the persistent
+    // pilot identity is verified by the distribution pipeline. Debug is CI-only.
+    buildTypes {
+        pilot {
+            initWith debug
+            applicationIdSuffix '.pilot'
+            versionNameSuffix '-pilot.5'
+            signingConfig null
+            matchingFallbacks = ['debug']
+        }
+    }
+    // Other existing locales are partial; Android intentionally falls back to English.
+    lint { warning "MissingTranslation" }
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+}

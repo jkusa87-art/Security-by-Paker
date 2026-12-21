@@ -1,0 +1,20 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+  <string name="app_name">Sécurité IA by Paker</string>
+  <string name="tab_scan">Analyse</string>
+  <string name="tab_engines">Moteurs et bases</string>
+  <string name="tab_protection">Outils de protection</string>
+  <string name="theme_label">Thème</string>
+  <string name="language_label">Langue</string>
+  <string name="system_language">Langue du système</string>
+  <string name="family_apps">Applications Paker</string>
+  <string name="feedback">Commentaires</string>
+  <string name="close_settings">Fermer</string>
+  <string name="settings_site">Site du produit</string>
+  <string name="presentation_reset">Ce changement effacera les résultats et la liste d’empreintes importée. Continuer ?</string>
+  <string name="system">Système</string>
+  <string name="light">Clair</string>
+  <string name="dark">Sombre</string>
+  <string name="settings">Paramètres</string>
+  <string name="about">À propos</string>
+</resources>

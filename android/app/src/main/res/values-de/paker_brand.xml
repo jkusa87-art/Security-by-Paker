@@ -1,0 +1,20 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+  <string name="app_name">KI-Sicherheit by Paker</string>
+  <string name="tab_scan">Scan</string>
+  <string name="tab_engines">Module und Datenbanken</string>
+  <string name="tab_protection">Schutzwerkzeuge</string>
+  <string name="theme_label">Design</string>
+  <string name="language_label">Sprache</string>
+  <string name="system_language">Systemsprache</string>
+  <string name="family_apps">Paker-Apps</string>
+  <string name="feedback">Feedback</string>
+  <string name="close_settings">Schließen</string>
+  <string name="settings_site">Produktwebsite</string>
+  <string name="presentation_reset">Die Änderung löscht aktuelle Scanergebnisse und die importierte Hashliste. Fortfahren?</string>
+  <string name="system">System</string>
+  <string name="light">Hell</string>
+  <string name="dark">Dunkel</string>
+  <string name="settings">Einstellungen</string>
+  <string name="about">Über</string>
+</resources>
