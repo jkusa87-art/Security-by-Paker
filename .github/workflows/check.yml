@@ -1,0 +1,39 @@
+name: Source checks (no release)
+on:
+  push:
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  python:
+    strategy:
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - run: python -m pip install -r requirements-indicators.txt -r requirements-vault.txt -r requirements-yara.txt
+      - run: python -m unittest discover -s tests -v
+      - run: python -m compileall -q desktop shared
+      - run: node tests/web_ui_test.js
+  android-source:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.9'
+      - run: mkdir -p /tmp/paker-test && javac -d /tmp/paker-test android/app/src/main/java/io/github/jkusa87art/security/{HashScanner,HashListStore,SignedHashFeed,SignedFeedPolicy,SignedFeedDownload,ProfileModel,GeneratedProfile,UrlInspector,GeneratedUrl,ScamInspector,GeneratedScamRules,PasswordGenerator,CertWarningList,CertHttpsDownload}.java tests/java/{HashScannerTest,HashListStoreTest,SignedHashFeedTest,SignedFeedDownloadTest,UrlInspectorTest,ScamPasswordTest,CertWarningListTest}.java && java -cp /tmp/paker-test io.github.jkusa87art.security.HashScannerTest && java -cp /tmp/paker-test io.github.jkusa87art.security.HashListStoreTest && java -cp /tmp/paker-test io.github.jkusa87art.security.SignedHashFeedTest && java -cp /tmp/paker-test io.github.jkusa87art.security.SignedFeedDownloadTest && java -cp /tmp/paker-test io.github.jkusa87art.security.UrlInspectorTest && java -cp /tmp/paker-test io.github.jkusa87art.security.ScamPasswordTest && java -cp /tmp/paker-test io.github.jkusa87art.security.CertWarningListTest
+      - run: python3 dev/export_android_indicators.py --check
+      - run: gradle :app:assembleDebug :app:lintDebug
+        working-directory: android

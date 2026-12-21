@@ -1,0 +1,18 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+  <string name="cert_enable">Enable CERT Polska warning list</string>
+  <string name="cert_disable">Disable warning list</string>
+  <string name="cert_consent">Automatically download the public warning list from hole.cert.pl while using the app? Your choice is saved until you disable it in Databases or message review. The provider receives normal connection metadata, such as your IP address. URLs and messages stay in the app. The list is held in memory and refreshed every 5 minutes while a supported screen is visible. No background service or affiliation with CERT Polska. No match does not establish safety.</string>
+  <string name="cert_off">Warning list: off (local analysis)</string>
+  <string name="cert_loading">Warning list: downloading…</string>
+  <string name="cert_active">Warning list: current in-memory copy</string>
+  <string name="cert_unavailable">Warning list: unavailable — incomplete check</string>
+  <string name="cert_stale">Warning list: stale — incomplete check</string>
+  <string name="cert_not_applicable">Warning list: unsupported address — incomplete check</string>
+  <string name="cert_match">WARNING: domain on the warning list. Do not open the link; verify the sender independently.</string>
+  <string name="cert_no_match">Domain not listed; this does not establish safety.</string>
+  <string name="cert_counts">Links checked: %1$d · matches: %2$d · unsupported: %3$d</string>
+  <string name="cert_truncated">Checked at most 20 links; remaining links omitted.</string>
+  <string name="cert_active_count">Warning list: current · %1$d domains</string>
+  <string name="cert_save_failed">Could not save your choice. The list is off for this session; check settings again after restarting.</string>
+</resources>

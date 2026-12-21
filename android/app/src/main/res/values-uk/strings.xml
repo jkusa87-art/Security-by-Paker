@@ -1,0 +1,35 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+  <string name="subtitle">Локальний сканер безпеки</string>
+  <string name="warning">Рання альфа · залишайте антивірус увімкненим.</string>
+  <string name="files">Вибрати файли</string>
+  <string name="cancel">Скасувати</string>
+  <string name="hashes">Імпорт хешів</string>
+  <string name="engine_off">Без ClamAV — лише хеші</string>
+  <string name="unknown">Невідомо</string>
+  <string name="review">Потрібна перевірка</string>
+  <string name="test">Тестовий файл</string>
+  <string name="incomplete">Неповний</string>
+  <string name="skipped">Пропущено</string>
+  <string name="cancelled">Скасовано</string>
+  <string name="ready">Готово</string>
+  <string name="scanning">Сканування…</string>
+  <string name="size">Байти</string>
+  <string name="detail">Деталі</string>
+  <string name="ai_lab">AI Lab (експериментально)</string>
+  <string name="ai_warning">Синтетичний профіль байтів, не ймовірність шкідливого ПЗ</string>
+  <string name="ai_score">Оцінка AI Lab</string>
+  <string name="ai_unavailable">AI-аналіз недоступний</string>
+    <string name="url_check">Перевірити посилання з ШІ</string>
+    <string name="url_prompt">Вставте повну HTTP(S) URL (не буде відкрито або збережено).</string>
+    <string name="url_error">URL не підтримується або модель недоступна.</string>
+    <string name="url_high_signal">Сильний сигнал фішингу</string>
+    <string name="url_review">Перевірте посилання</string>
+    <string name="url_low_signal">Низький сигнал (не гарантує безпеку)</string>
+    <string name="url_score">Оцінка моделі</string>
+    <string name="url_caveat">Лише офлайн-аналіз тексту. Низька оцінка не гарантує безпеку. Не вводьте паролі на підозрілих сайтах.</string>
+    <string name="url_credentials">Облікові дані в URL</string>
+    <string name="url_ip_literal">IP-адреса як хост</string>
+    <string name="url_host_punycode">Міжнародний домен (Punycode)</string>
+    <string name="url_explicit_port">Явний порт</string>
+</resources>

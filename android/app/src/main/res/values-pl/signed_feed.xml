@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="signed_feed_title">Podpisana baza plików Paker</string>
+    <string name="signed_feed_enable">Włącz aktualizacje bazy</string>
+    <string name="signed_feed_disable">Wyłącz podpisaną bazę</string>
+    <string name="signed_feed_refresh">Sprawdź aktualizację (gdy dostępna)</string>
+    <string name="signed_feed_unconfigured">Nie skonfigurowano klucza wydawcy. Pobieranie i podpisana baza są wyłączone.</string>
+    <string name="signed_feed_off">Wyłączona. Wbudowane i ręczne wskaźniki działają niezależnie.</string>
+    <string name="signed_feed_loading">Sprawdzanie podpisanej bazy…</string>
+    <string name="signed_feed_active">Zweryfikowana podpisana baza: wydanie %1$d · %2$d wskaźników do sprawdzenia.</string>
+    <string name="signed_feed_expired">Baza poza okresem ważności. Nie jest używana w skanowaniu.</string>
+    <string name="signed_feed_unavailable">Brak aktualnej podpisanej bazy.</string>
+    <string name="signed_feed_failed">Nie udało się zaktualizować; zachowano poprzednią ważną bazę.</string>
+    <string name="signed_feed_storage_error">Nie można zweryfikować zapisanej bazy lub klucza. Aktualizacje wstrzymane.</string>
+    <string name="signed_feed_consent">Pobieranie wyłącznie publicznej, podpisanej listy PakerSoft z jkusa87-art.github.io po uruchomieniu aplikacji i maksymalnie co 6 godzin podczas używania. Nie wysyłamy plików, skrótów z Twoich plików ani wiadomości. Wyłączenie zatrzymuje pobieranie i użycie tej bazy. Serwer widzi adres IP połączenia.</string>
+    <string name="signed_feed_scan_count">Wskaźniki podpisanej bazy w tym skanie: %1$d</string>
+</resources>

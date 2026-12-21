@@ -1,0 +1,35 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+  <string name="subtitle">Scanner de sécurité local</string>
+  <string name="warning">Alpha · laissez votre antivirus actif.</string>
+  <string name="files">Choisir des fichiers</string>
+  <string name="cancel">Annuler</string>
+  <string name="hashes">Importer des empreintes</string>
+  <string name="engine_off">Sans ClamAV — empreintes uniquement</string>
+  <string name="unknown">Inconnu</string>
+  <string name="review">À vérifier</string>
+  <string name="test">Fichier de test</string>
+  <string name="incomplete">Incomplet</string>
+  <string name="skipped">Ignoré</string>
+  <string name="cancelled">Annulé</string>
+  <string name="ready">Prêt</string>
+  <string name="scanning">Analyse…</string>
+  <string name="size">Octets</string>
+  <string name="detail">Détails</string>
+  <string name="ai_lab">Labo IA (expérimental)</string>
+  <string name="ai_warning">Profil d’octets synthétique, pas une probabilité de logiciel malveillant</string>
+  <string name="ai_score">Score du labo IA</string>
+  <string name="ai_unavailable">Analyse IA indisponible</string>
+    <string name="url_check">Vérifier le lien avec IA</string>
+    <string name="url_prompt">Collez une URL HTTP(S) complète (sans ouverture ni enregistrement).</string>
+    <string name="url_error">URL non prise en charge ou modèle indisponible.</string>
+    <string name="url_high_signal">Signal de phishing élevé</string>
+    <string name="url_review">Lien à vérifier</string>
+    <string name="url_low_signal">Signal faible (pas une preuve de sécurité)</string>
+    <string name="url_score">Score du modèle</string>
+    <string name="url_caveat">Analyse textuelle hors ligne uniquement. Un score faible ne garantit pas la sécurité. Ne saisissez pas vos identifiants sur un site suspect.</string>
+    <string name="url_credentials">Identifiants dans l’URL</string>
+    <string name="url_ip_literal">Adresse IP comme hôte</string>
+    <string name="url_host_punycode">Domaine internationalisé (Punycode)</string>
+    <string name="url_explicit_port">Port explicite</string>
+</resources>

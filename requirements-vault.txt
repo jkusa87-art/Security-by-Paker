@@ -1,0 +1,2 @@
+# Optional encryption backend; exact version exercised in this alpha.
+cryptography==50.0.0

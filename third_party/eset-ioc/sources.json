@@ -1,0 +1,43 @@
+{
+  "license": "BSD-2-Clause",
+  "license_git_blob": "c37ba14fb7cc54dd842fabdfcf27fca5ea5125aa",
+  "repository": "https://github.com/eset/malware-ioc",
+  "snapshot_date": "2026-12-21",
+  "sources": [
+    {
+      "path": "aridspy/samples.sha256",
+      "local": "aridspy.sha256",
+      "label": "AridSpy",
+      "git_blob": "e87510d8ef7f3550a76a3c666b1d47fd037970b4",
+      "count": 15
+    },
+    {
+      "path": "gref/samples.sha256",
+      "local": "gref.sha256",
+      "label": "GREF / BadBazaar",
+      "git_blob": "ad3f3b6f5c9c19188d26f451ecab0a29ca6b06b7",
+      "count": 5
+    },
+    {
+      "path": "kamran/samples.sha256",
+      "local": "kamran.sha256",
+      "label": "Kamran",
+      "git_blob": "96c83ac39a21fb04d3bc54cc30af1721d54ef425",
+      "count": 1
+    },
+    {
+      "path": "gravityrat/samples.sha256",
+      "local": "gravityrat.sha256",
+      "label": "GravityRAT",
+      "git_blob": "53e9f74716a84378f49871b5f1cfbe24901e8ad3",
+      "count": 3
+    },
+    {
+      "path": "ngate/samples.sha256",
+      "local": "ngate.sha256",
+      "label": "NGate",
+      "git_blob": "b2f895272213a2952c1ebb0b175843bbb29e6f16",
+      "count": 25
+    }
+  ]
+}

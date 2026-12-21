@@ -1,0 +1,35 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+  <string name="subtitle">Lokaler Sicherheitsscanner</string>
+  <string name="warning">Frühe Alpha · vorhandenen Virenschutz aktiv lassen.</string>
+  <string name="files">Dateien wählen</string>
+  <string name="cancel">Abbrechen</string>
+  <string name="hashes">Hashliste importieren</string>
+  <string name="engine_off">Kein ClamAV — nur Hashprüfung</string>
+  <string name="unknown">Unbekannt</string>
+  <string name="review">Prüfen</string>
+  <string name="test">Testdatei</string>
+  <string name="incomplete">Unvollständig</string>
+  <string name="skipped">Übersprungen</string>
+  <string name="cancelled">Abgebrochen</string>
+  <string name="ready">Bereit</string>
+  <string name="scanning">Scan läuft…</string>
+  <string name="size">Bytes</string>
+  <string name="detail">Details</string>
+  <string name="ai_lab">KI-Labor (experimentell)</string>
+  <string name="ai_warning">Synthetisches Byteprofil, keine Malware-Wahrscheinlichkeit</string>
+  <string name="ai_score">KI-Laborwert</string>
+  <string name="ai_unavailable">KI-Analyse nicht verfügbar</string>
+    <string name="url_check">Link mit KI prüfen</string>
+    <string name="url_prompt">Vollständige HTTP(S)-URL einfügen (wird nicht geöffnet oder gespeichert).</string>
+    <string name="url_error">Nicht unterstützte URL oder Modell nicht verfügbar.</string>
+    <string name="url_high_signal">Starkes Phishing-Signal</string>
+    <string name="url_review">Link überprüfen</string>
+    <string name="url_low_signal">Niedriges Modellsignal (nicht sicher)</string>
+    <string name="url_score">Modellwert</string>
+    <string name="url_caveat">Nur Offline-Textanalyse. Ein niedriger Wert garantiert keine Sicherheit. Keine Zugangsdaten auf verdächtigen Seiten eingeben.</string>
+    <string name="url_credentials">Zugangsdaten in URL</string>
+    <string name="url_ip_literal">IP-Adresse als Host</string>
+    <string name="url_host_punycode">Internationalisierte Domain (Punycode)</string>
+    <string name="url_explicit_port">Expliziter Port</string>
+</resources>

@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="signed_feed_title">Paker signed file indicators</string>
+    <string name="signed_feed_enable">Enable database updates</string>
+    <string name="signed_feed_disable">Disable signed database</string>
+    <string name="signed_feed_refresh">Check for update (when available)</string>
+    <string name="signed_feed_unconfigured">Publisher key is not configured. Download and signed database are disabled.</string>
+    <string name="signed_feed_off">Disabled. Built-in and manual indicators work independently.</string>
+    <string name="signed_feed_loading">Checking signed database…</string>
+    <string name="signed_feed_active">Verified signed database: revision %1$d · %2$d review indicators.</string>
+    <string name="signed_feed_expired">Database outside its validity period. Not used for scans.</string>
+    <string name="signed_feed_unavailable">No current signed database.</string>
+    <string name="signed_feed_failed">Update failed; the previous valid database was retained.</string>
+    <string name="signed_feed_storage_error">Saved database or key could not be verified. Updates suspended.</string>
+    <string name="signed_feed_consent">Downloads only the public PakerSoft signed list from jkusa87-art.github.io at app launch and at most every 6 hours while in use. No files, hashes of your files or messages are sent. Disabling stops downloads and use of this database. The server sees the connection IP address.</string>
+    <string name="signed_feed_scan_count">Signed database indicators in this scan: %1$d</string>
+</resources>

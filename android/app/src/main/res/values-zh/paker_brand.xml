@@ -1,0 +1,20 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+  <string name="app_name">AI 安全防护 by Paker</string>
+  <string name="tab_scan">扫描</string>
+  <string name="tab_engines">引擎和数据库</string>
+  <string name="tab_protection">防护工具</string>
+  <string name="theme_label">主题</string>
+  <string name="language_label">语言</string>
+  <string name="system_language">系统语言</string>
+  <string name="family_apps">Paker 应用</string>
+  <string name="feedback">反馈</string>
+  <string name="close_settings">关闭</string>
+  <string name="settings_site">产品网站</string>
+  <string name="presentation_reset">更改设置会清除当前扫描结果和导入的哈希列表。继续吗？</string>
+  <string name="system">跟随系统</string>
+  <string name="light">浅色</string>
+  <string name="dark">深色</string>
+  <string name="settings">设置</string>
+  <string name="about">关于</string>
+</resources>

@@ -1,0 +1,35 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+  <string name="subtitle">Místní bezpečnostní skener</string>
+  <string name="warning">Raná alfa · ponechte antivir zapnutý.</string>
+  <string name="files">Vybrat soubory</string>
+  <string name="cancel">Zrušit</string>
+  <string name="hashes">Importovat hashe</string>
+  <string name="engine_off">Bez ClamAV — pouze hashe</string>
+  <string name="unknown">Neznámý</string>
+  <string name="review">Prověřit</string>
+  <string name="test">Testovací soubor</string>
+  <string name="incomplete">Neúplný</string>
+  <string name="skipped">Přeskočeno</string>
+  <string name="cancelled">Zrušeno</string>
+  <string name="ready">Připraveno</string>
+  <string name="scanning">Kontrola…</string>
+  <string name="size">Bajty</string>
+  <string name="detail">Podrobnosti</string>
+  <string name="ai_lab">AI laboratoř (experimentální)</string>
+  <string name="ai_warning">Syntetický bajtový profil, nikoli pravděpodobnost malwaru</string>
+  <string name="ai_score">Skóre AI laboratoře</string>
+  <string name="ai_unavailable">AI analýza nedostupná</string>
+    <string name="url_check">Zkontrolovat odkaz s AI</string>
+    <string name="url_prompt">Vložte úplnou HTTP(S) URL (neotevře se ani neuloží).</string>
+    <string name="url_error">Nepodporovaná URL nebo nedostupný model.</string>
+    <string name="url_high_signal">Silný signál phishingu</string>
+    <string name="url_review">Prověřte odkaz</string>
+    <string name="url_low_signal">Nízký signál (neznamená bezpečí)</string>
+    <string name="url_score">Skóre modelu</string>
+    <string name="url_caveat">Pouze offline textová analýza. Nízké skóre nezaručuje bezpečnost. Nezadávejte přihlašovací údaje na podezřelých webech.</string>
+    <string name="url_credentials">Přihlašovací údaje v URL</string>
+    <string name="url_ip_literal">IP adresa jako hostitel</string>
+    <string name="url_host_punycode">Mezinárodní doména (Punycode)</string>
+    <string name="url_explicit_port">Výslovný port</string>
+</resources>

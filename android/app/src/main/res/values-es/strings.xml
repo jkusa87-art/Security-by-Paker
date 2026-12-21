@@ -1,0 +1,35 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+  <string name="subtitle">Escáner de seguridad local</string>
+  <string name="warning">Alfa inicial · mantén tu antivirus activo.</string>
+  <string name="files">Elegir archivos</string>
+  <string name="cancel">Cancelar</string>
+  <string name="hashes">Importar hashes</string>
+  <string name="engine_off">Sin ClamAV — solo hashes</string>
+  <string name="unknown">Desconocido</string>
+  <string name="review">Revisar</string>
+  <string name="test">Archivo de prueba</string>
+  <string name="incomplete">Incompleto</string>
+  <string name="skipped">Omitido</string>
+  <string name="cancelled">Cancelado</string>
+  <string name="ready">Listo</string>
+  <string name="scanning">Analizando…</string>
+  <string name="size">Bytes</string>
+  <string name="detail">Detalles</string>
+  <string name="ai_lab">Laboratorio IA (experimental)</string>
+  <string name="ai_warning">Perfil sintético de bytes, no probabilidad de malware</string>
+  <string name="ai_score">Puntuación del laboratorio IA</string>
+  <string name="ai_unavailable">Análisis IA no disponible</string>
+    <string name="url_check">Comprobar enlace con IA</string>
+    <string name="url_prompt">Pega una URL HTTP(S) completa (no se abre ni guarda).</string>
+    <string name="url_error">URL no compatible o modelo no disponible.</string>
+    <string name="url_high_signal">Señal alta de phishing</string>
+    <string name="url_review">Revisar enlace</string>
+    <string name="url_low_signal">Señal baja (no demuestra seguridad)</string>
+    <string name="url_score">Puntuación del modelo</string>
+    <string name="url_caveat">Solo análisis textual sin conexión. Una señal baja no demuestra seguridad. No introduzcas credenciales en sitios sospechosos.</string>
+    <string name="url_credentials">Credenciales en la URL</string>
+    <string name="url_ip_literal">Dirección IP como host</string>
+    <string name="url_host_punycode">Dominio internacionalizado (Punycode)</string>
+    <string name="url_explicit_port">Puerto explícito</string>
+</resources>

@@ -1,0 +1,4 @@
+# Build-time only, not a runtime update service.
+pyinstaller==6.22.3
+cryptography==50.0.0
+yara-python==4.5.4

@@ -1,0 +1,3 @@
+# Optional YARA adapter target version; external package not bundled.
+# Full real-engine tests required before promotion from alpha.
+yara-python==4.5.4

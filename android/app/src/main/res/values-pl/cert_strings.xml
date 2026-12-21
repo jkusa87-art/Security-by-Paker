@@ -1,0 +1,18 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+  <string name="cert_enable">Włącz Listę Ostrzeżeń CERT Polska</string>
+  <string name="cert_disable">Wyłącz Listę Ostrzeżeń</string>
+  <string name="cert_consent">Automatycznie pobierać publiczną Listę Ostrzeżeń z hole.cert.pl podczas korzystania z aplikacji? Twój wybór zostanie zapamiętany do wyłączenia listy w Bazach lub podczas analizy wiadomości. Dostawca otrzymuje zwykłe metadane połączenia, np. adres IP. Linki i wiadomości pozostają w aplikacji. Lista jest tylko w pamięci, odświeżana co 5 minut podczas widocznego obsługiwanego ekranu. Bez usługi w tle i partnerstwa z CERT Polska. Brak trafienia nie potwierdza bezpieczeństwa.</string>
+  <string name="cert_off">Lista Ostrzeżeń: wyłączona (analiza lokalna)</string>
+  <string name="cert_loading">Lista Ostrzeżeń: pobieranie…</string>
+  <string name="cert_active">Lista Ostrzeżeń: aktualna kopia w pamięci</string>
+  <string name="cert_unavailable">Lista Ostrzeżeń: brak danych — sprawdzenie niepełne</string>
+  <string name="cert_stale">Lista Ostrzeżeń: dane nieaktualne — sprawdzenie niepełne</string>
+  <string name="cert_not_applicable">Lista Ostrzeżeń: nieobsługiwany adres — sprawdzenie niepełne</string>
+  <string name="cert_match">UWAGA: domena na Liście Ostrzeżeń. Nie otwieraj linku i zweryfikuj nadawcę niezależnie.</string>
+  <string name="cert_no_match">Brak domeny na liście; to nie potwierdza bezpieczeństwa.</string>
+  <string name="cert_counts">Sprawdzone linki: %1$d · trafienia: %2$d · nieobsługiwane: %3$d</string>
+  <string name="cert_truncated">Sprawdzono maksymalnie 20 linków; pozostałe pominięto.</string>
+  <string name="cert_active_count">Lista Ostrzeżeń: aktualna · %1$d domen</string>
+  <string name="cert_save_failed">Nie udało się zapisać wyboru. Lista jest wyłączona w tej sesji; sprawdź ustawienia po ponownym uruchomieniu.</string>
+</resources>

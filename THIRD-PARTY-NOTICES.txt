@@ -1,0 +1,48 @@
+No third-party executable, SDK, bulk signature database, malware sample,
+API key, or proprietary artwork is bundled in this source archive.
+Python and Tcl/Tk are separately installed runtime components.
+ClamAV is a separately installed optional engine:
+https://www.clamav.net/
+Android uses standard Android SDK APIs and Android Gradle Plugin, not
+redistributed here. See their licenses and terms before packaging.
+The EICAR hash provenance:
+https://knowledge.broadcom.com/external/article/285988
+https://www.eicar.org/download-anti-malware-testfile/
+
+Optional cryptography library (not bundled): https://cryptography.io/
+Used for Ed25519 verification and experimental vault Argon2id/AES-GCM.
+Library license information: https://cryptography.io/en/stable/license/
+
+Optional external yara-python engine (not bundled): https://github.com/VirusTotal/yara-python
+YARA engine: https://github.com/VirusTotal/yara
+Source use references documented Python API. Consult upstream license files
+and audit dependencies before redistribution; no third-party binaries,
+rule database or external malware samples are included.
+
+Optional external data (not bundled): CERT Polska / NASK-PIB public
+Warning List v2 (active domains): https://hole.cert.pl/domains/v2/domains.txt
+Usage terms: https://wiedza.cert.pl/systemy-cert-polska/uslugi/lista-ostrzezen/
+Data may be used including commercially without warranties per the provider's
+published conditions. This product is not affiliated with, certified,
+endorsed or supported by CERT Polska or NASK-PIB. No data snapshot or logo is
+redistributed in this source archive.
+
+0.14: CI-only preview builds add PyInstaller (https://pyinstaller.org/) and
+Inno Setup (https://jrsoftware.org/). Preview packaging records installed
+versions and copies available upstream notices; redistribution audit
+remains required before stable public installers are published. Python,
+Tcl/Tk, cryptography and yara-python may be included in Windows CI artifacts.
+
+Android bundled historical SHA-256 indicators (two fingerprints, no binaries):
+UK National Cyber Security Centre, Hexed Noodle, 26 July 2021, metadata table.
+© Crown copyright 2021. Contains public sector information licensed under the Open Government Licence v3.0.
+https://www.ncsc.gov.uk/static-assets/documents/malware-analysis-reports/hexed-noodle/NCSC-MAR-Hexed-Noodle.pdf
+https://www.nationalarchives.gov.uk/doc/open-government-licence/version/3/
+No NCSC affiliation or endorsement. These indicators are historical, not a maintained feed.
+
+Android historical ESET Research indicator snapshots (49 SHA-256 hashes);
+source and exact original Git blob identifiers: third_party/eset-ioc/sources.json.
+BSD-2-Clause licence/copyright/disclaimer is reproduced in:
+android/app/src/main/res/raw/eset_ioc_license.txt (also displayed in the Android
+Sources and licence dialog). No ESET affiliation or endorsement. Only hashes,
+not malware samples, signature engines, C2 URLs or other ESET binaries.

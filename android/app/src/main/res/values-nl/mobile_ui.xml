@@ -1,0 +1,10 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="mobile_scan">Scannen</string>
+    <string name="mobile_bases">Databases</string>
+    <string name="mobile_tools">Hulpmiddelen</string>
+    <string name="mobile_ready">Klaar om te scannen</string>
+    <string name="mobile_empty">Kies een bestand om het resultaat te zien.</string>
+    <string name="mobile_beta">Bètatest · laat uw bestaande bescherming aan.</string>
+    <string name="mobile_unknown">Onbekend betekent niet veilig.</string>
+</resources>

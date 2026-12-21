@@ -1,0 +1,20 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+  <string name="app_name">Zabezpečení AI by Paker</string>
+  <string name="tab_scan">Kontrola</string>
+  <string name="tab_engines">Moduly a databáze</string>
+  <string name="tab_protection">Nástroje ochrany</string>
+  <string name="theme_label">Motiv</string>
+  <string name="language_label">Jazyk</string>
+  <string name="system_language">Jazyk systému</string>
+  <string name="family_apps">Aplikace Paker</string>
+  <string name="feedback">Zpětná vazba</string>
+  <string name="close_settings">Zavřít</string>
+  <string name="settings_site">Web produktu</string>
+  <string name="presentation_reset">Změna vymaže výsledky a importovaný seznam hashů. Pokračovat?</string>
+  <string name="system">Systém</string>
+  <string name="light">Světlý</string>
+  <string name="dark">Tmavý</string>
+  <string name="settings">Nastavení</string>
+  <string name="about">O aplikaci</string>
+</resources>

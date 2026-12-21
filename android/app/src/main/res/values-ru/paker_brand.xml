@@ -1,0 +1,20 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+  <string name="app_name">Защита ИИ by Paker</string>
+  <string name="tab_scan">Сканирование</string>
+  <string name="tab_engines">Модули и базы</string>
+  <string name="tab_protection">Средства защиты</string>
+  <string name="theme_label">Тема</string>
+  <string name="language_label">Язык</string>
+  <string name="system_language">Язык системы</string>
+  <string name="family_apps">Приложения Paker</string>
+  <string name="feedback">Отзыв</string>
+  <string name="close_settings">Закрыть</string>
+  <string name="settings_site">Сайт программы</string>
+  <string name="presentation_reset">Изменение очистит результаты и импортированный список хешей. Продолжить?</string>
+  <string name="system">Системная</string>
+  <string name="light">Светлая</string>
+  <string name="dark">Тёмная</string>
+  <string name="settings">Настройки</string>
+  <string name="about">О программе</string>
+</resources>

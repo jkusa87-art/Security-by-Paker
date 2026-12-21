@@ -1,0 +1,20 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+  <string name="app_name">AI-beveiliging by Paker</string>
+  <string name="tab_scan">Scan</string>
+  <string name="tab_engines">Engines en databases</string>
+  <string name="tab_protection">Beschermingshulpmiddelen</string>
+  <string name="theme_label">Thema</string>
+  <string name="language_label">Taal</string>
+  <string name="system_language">Systeemtaal</string>
+  <string name="family_apps">Paker-apps</string>
+  <string name="feedback">Feedback</string>
+  <string name="close_settings">Sluiten</string>
+  <string name="settings_site">Productwebsite</string>
+  <string name="presentation_reset">De wijziging wist de scanresultaten en geïmporteerde hashlijst. Doorgaan?</string>
+  <string name="system">Systeem</string>
+  <string name="light">Licht</string>
+  <string name="dark">Donker</string>
+  <string name="settings">Instellingen</string>
+  <string name="about">Over</string>
+</resources>
