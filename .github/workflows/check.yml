@@ -90,6 +90,8 @@ jobs:
           Write-Host "No distribution, no signing, no stable catalogue modification."
       - name: Build and verify unsigned MSIX pilot
         run: python dev/build_msix_preview.py
+      - name: Verify Store candidate staging and MakeAppx with CI-only identity (no artifact)
+        run: python dev/build_msix_store.py --ci-fixture
 
   linux-source:
     runs-on: ubuntu-latest
