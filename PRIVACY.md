@@ -1,4 +1,16 @@
-# Prywatność / Privacy — 0.20.0-beta.1 (kandydat / candidate)
+# Prywatność / Privacy — 0.21.0-beta.1
+
+## Windows i Linux: stan od 0.21
+- Pliki, wiadomości, linki i polecenia są analizowane lokalnie. Program ich nie wysyła. Brak telemetrii i konta.
+- Skan Microsoft Defender uruchamia program wbudowany w Windows. Defender ma własne ustawienia, w tym ochronę w chmurze i przesyłanie próbek, które zmienisz w Zabezpieczeniach Windows. Skan Defenderem wyłączysz w Ustawieniach.
+- Na dysku zapisujemy: ustawienia, historię skanów (data, rodzaj i liczby, bez nazw plików), skróty SHA-256 plików oznaczonych jako znane oraz kwarantannę (treść pliku, jego dawną ścieżkę i nazwę zagrożenia). Historię i znane pliki wyczyścisz w programie, a pliki z kwarantanny usuniesz na jej stronie.
+- Pilnowanie schowka jest domyślnie wyłączone. Po włączeniu tekst schowka jest sprawdzany w pamięci przy otwartym programie; nie jest zapisywany ani wysyłany.
+- Lista autostartu jest tylko odczytywana. Wpis „Skanuj” w menu Windows powstaje dopiero po włączeniu i dotyczy bieżącego użytkownika.
+- ClamAV, jego baza i lista CERT Polska pobierają się po zgodzie, którą można cofnąć. Dostawcy widzą adres IP i metadane żądania.
+
+**EN:** All analysis is local; nothing you check is uploaded by the app. The optional Microsoft Defender pass runs the scanner built into Windows, which follows your own Windows cloud-protection settings. Stored locally: settings, scan history (counts only), hashes of files marked as known, and quarantined files with their original path. Clipboard checking is off by default and never saved or sent. Downloads need revocable consent.
+
+## Wcześniejszy opis / earlier description (0.20.0-beta.1)
 Program analizuje wyłącznie pliki wskazane w systemowym selektorze lub ścieżki
 podane w CLI. Analizy są lokalne. Od 0.12 opcjonalne pobieranie baz wyłącznie po świadomym
 włączeniu przez użytkownika desktop. Brak telemetrii, konta, przesyłania

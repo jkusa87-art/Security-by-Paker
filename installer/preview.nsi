@@ -6,7 +6,7 @@ ManifestDPIAware true
 !include "FileFunc.nsh"
 !include "LogicLib.nsh"
 !include "nsDialogs.nsh"
-!define VERSION "0.20.0-beta.1"
+!define VERSION "0.21.0-beta.1"
 !ifdef PAKER_RELEASE_CANDIDATE
   ; Production identity for isolated CI validation only. Output is UNSIGNED.
   !define KEY "Software\Microsoft\Windows\CurrentVersion\Uninstall\PakerSecurity"
@@ -16,7 +16,7 @@ ManifestDPIAware true
   !define MARKER_FILE "paker-security-release.id"
   !define MARKER_VALUE "PAKER-SECURITY-NSIS-RELEASE-1"
   !define FILE_DESCRIPTION "AI Security by Paker beta release candidate setup"
-  OutFile "..\release-candidate\AI-Security-by-Paker-0.20.0-beta.1-Windows-x64-UNSIGNED-release-candidate.exe"
+  OutFile "..\release-candidate\AI-Security-by-Paker-0.21.0-beta.1-Windows-x64-UNSIGNED-release-candidate.exe"
   InstallDir "$LOCALAPPDATA\Programs\AI Security by Paker"
 !else
   !define KEY "Software\Microsoft\Windows\CurrentVersion\Uninstall\PakerSecurityPreviewNSIS"
@@ -26,7 +26,7 @@ ManifestDPIAware true
   !define MARKER_FILE "paker-security-preview.id"
   !define MARKER_VALUE "PAKER-SECURITY-NSIS-PREVIEW-1"
   !define FILE_DESCRIPTION "AI Security by Paker unsigned test setup"
-  OutFile "..\release-preview\AI-Security-by-Paker-0.20.0-beta.1-Windows-x64-UNSIGNED-test-setup.exe"
+  OutFile "..\release-preview\AI-Security-by-Paker-0.21.0-beta.1-Windows-x64-UNSIGNED-test-setup.exe"
   InstallDir "$LOCALAPPDATA\Programs\AI Security by Paker NSIS Preview"
 !endif
 Name "${CHANNEL_NAME}"
@@ -34,11 +34,11 @@ InstallDirRegKey HKCU "${KEY}" "InstallLocation"
 RequestExecutionLevel user
 SetCompressor /SOLID lzma
 BrandingText "PakerSoft.com | ${VERSION}"
-VIProductVersion "0.20.0.1"
+VIProductVersion "0.21.0.1"
 VIAddVersionKey "ProductName" "${CHANNEL_NAME}"
-VIAddVersionKey "CompanyName" "Paker"
+VIAddVersionKey "CompanyName" "PakerSoft"
 VIAddVersionKey "FileDescription" "${FILE_DESCRIPTION}"
-VIAddVersionKey "LegalCopyright" "Copyright © 2026 jkusa87-art – GPL v3"
+VIAddVersionKey "LegalCopyright" "Copyright © 2026 PakerSoft, pakersoft.com – GPL v3"
 VIAddVersionKey "FileVersion" "${VERSION}"
 VIAddVersionKey "ProductVersion" "${VERSION}"
 !define MUI_ICON "..\shared\assets\security.ico"
@@ -196,6 +196,13 @@ SectionEnd
 Section "Uninstall"
   SetShellVarContext current
   ; Remove only the package manifest's exact files and empty directories.
+  ; Remove the optional Explorer entry only if it belongs to this copy.
+  ReadRegStr $1 HKCU "Software\Classes\*\shell\PakerSecurity" "Icon"
+  StrCmp $1 "$INSTDIR\AI-Security-by-Paker.exe" 0 menudone
+    DeleteRegKey HKCU "Software\Classes\*\shell\PakerSecurity"
+    DeleteRegKey HKCU "Software\Classes\Directory\shell\PakerSecurity"
+    DeleteRegKey HKCU "Software\Classes\Drive\shell\PakerSecurity"
+  menudone:
   !include "payload-uninstall.nsh"
   Delete "$INSTDIR\${MARKER_FILE}"
   Delete "$INSTDIR\Uninstall.exe"

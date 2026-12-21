@@ -170,10 +170,10 @@ class ClamInterpretation(unittest.TestCase):
         self.assertEqual(ClamAV.interpret(1,"/test: Win.Test FOUND").state,"detected")
 
     def test_limit_is_not_malware(self):
-        self.assertEqual(ClamAV.interpret(1,"/test: Heuristics.Limits.Exceeded FOUND").state,"review")
+        self.assertEqual(ClamAV.interpret(1,"/test: Heuristics.Limits.Exceeded FOUND").state,"incomplete")
 
     def test_encrypted_is_not_malware(self):
-        self.assertEqual(ClamAV.interpret(1,"/test: Heuristics.Encrypted.Zip FOUND").state,"review")
+        self.assertEqual(ClamAV.interpret(1,"/test: Heuristics.Encrypted.Zip FOUND").state,"incomplete")
 
     def test_no_detail_is_review(self):
         self.assertEqual(ClamAV.interpret(1,"").state,"review")

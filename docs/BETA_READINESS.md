@@ -1,4 +1,8 @@
-# Ochrona AI by Paker – 0.20.0-beta.1 (kandydat rozwojowy)
+# Ochrona AI by Paker – kontrole gotowości
+
+> Aktualizacja 22.12.2026: właściciel polecił wydać 0.21.0-beta.1 jako publiczną wersję beta (wydanie wstępne, poza stabilnym kanałem Menedżera). Zmiany i ograniczenia: [ZMIANY_0.21](ZMIANY_0.21.md). Warunki stabilnego wydania poniżej nadal obowiązują.
+
+## Stan 0.20.0-beta.1
 
 **Nie jest to wydanie produkcyjne ani zamiennik działającego antywirusa.**
 Zweryfikowane źródła przeniesiono do dedykowanego repozytorium
