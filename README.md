@@ -1,8 +1,8 @@
-# AI Security by Paker 0.19.0-alpha
+# Ochrona AI by Paker 0.20.0-beta.1
 
 > Kandydat rozwojowy 0.20.0-beta.1 — [kontrole gotowości](docs/BETA_READINESS.md). Nie jest wydaniem stabilnym.
 Pierwszy **eksperymentalny skaner bezpieczeństwa na żądanie**, a nie pełny
-antywirus. Wydawca planowany: jkusa87-art. Zostaw włączony Microsoft Defender,
+antywirus. Projekt PakerSoft (jkusa87-art). Zostaw włączony Microsoft Defender,
 Google Play Protect lub dotychczasowe zabezpieczenia. Brak konta i opłat.
 
 ## Windows / Linux (źródła)
@@ -19,8 +19,8 @@ porównuje skrót z wbudowanym skrótem testowym EICAR i opcjonalną listą
 lokalną. Wyniki są w pamięci, raport JSON zapisuje użytkownik na żądanie.
 Program niczego nie usuwa, nie wykonuje plików i nie przesyła ich do sieci.
 
-## Laboratorium AI — nowość w 0.2
-Domyślnie wyłączony tryb eksperymentalny. Zaznacz **Laboratorium AI (eksperymentalne)**,
+## Laboratorium AI
+Na Androidzie domyślnie wyłączone, w kandydacie desktopowym domyślnie włączane, jeśli dostępne; można wyłączyć. Tryb eksperymentalny. Zaznacz **Laboratorium AI (eksperymentalne)**,
 wybierz plik lub folder i zaznacz jego wynik, aby zobaczyć oddzielną analizę
 lokalnego modelu. Wynik 0–1 to podobieństwo do syntetycznej klasy profili
 o losowym charakterze, **nie prawdopodobieństwo malware**. Wysoki wynik
@@ -69,13 +69,21 @@ CLI: 0 = każdy plik ma raport bez wykryć; 1 = co najmniej jedno zgłoszone
 wykrycie, wpis do weryfikacji lub plik testowy; 2 = nieznany/niepełny/pominięty/
 anulowany albo brak wyników. Raport zawiera dowody każdej warstwy.
 
-## Android (źródła)
-Natywny prototyp, wybór pliku przez systemowy selektor SAF. Lokalny SHA-256,
-testowy skrót EICAR, import TSV, anulowanie, 14 zasobów językowych.
-Bez INTERNET, QUERY_ALL_PACKAGES, dostępu do całej pamięci, roota ani uprawnień
-dostępności. Patrz [android/README.md](android/README.md).
-Kod HashScanner.java, ProfileModel.java i wspólne wagi zostały skompilowane i sprawdzone poza Androidem; pełna
-aplikacja Android nie była budowana ani uruchamiana. Nie ma gotowego APK.
+## Android — kandydat RC25
+Natywny interfejs z trzema widokami, wyborem motywu i języka. Skanowanie
+wybranych plików przez systemowy selektor SAF: SHA-256, EICAR (test),
+51 historycznych wskaźników i opcjonalna trwała lista ręczna. Brak ClamAV,
+YARA, sejfu i skanowania zainstalowanych aplikacji na Androidzie. Brak
+trafienia oznacza „Nieznany”, a nie potwierdzenie bezpieczeństwa. Jedyny
+zadeklarowany dostęp to INTERNET dla opcjonalnych publicznych baz za zgodą;
+PHF1 pozostaje wyłączony do konfiguracji klucza wydawcy. Nie żądamy dostępu
+do całej pamięci, SMS, mikrofonu, powiadomień ani usług dostępności.
+Pakiet `io.github.jkusa87art.security`, versionCode 25, versionName
+`0.20.0-beta.1`. Podpisany kandydat testowy przeszedł aktualizację z RC22 na
+emulatorze i według właściciela również na fizycznym telefonie. Nie jest
+jeszcze publicznym wydaniem. [Android](android/README.md).
+
+## Historia rozwoju (opisy historyczne, nie aktualny stan testów)
 
 ## Nowe moduły 0.3
 
