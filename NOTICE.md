@@ -1,5 +1,5 @@
 # Notice
-AI Security by Paker — independent experimental scanner project for jkusa87-art.
+AI Security by Paker — independent experimental scanner project for PakerSoft (pakersoft.com).
 Project source is intended for GPL-3.0-only. ClamAV is an optional,
 separately installed third-party product; it is not redistributed here.
 EICAR is a standardized harmless test file; the project includes its SHA-256

@@ -2,7 +2,7 @@
 
 > Kandydat rozwojowy 0.20.0-beta.1 — [kontrole gotowości](docs/BETA_READINESS.md). Nie jest wydaniem stabilnym.
 Pierwszy **eksperymentalny skaner bezpieczeństwa na żądanie**, a nie pełny
-antywirus. Projekt PakerSoft (jkusa87-art). Zostaw włączony Microsoft Defender,
+antywirus. Projekt PakerSoft (pakersoft.com). Zostaw włączony Microsoft Defender,
 Google Play Protect lub dotychczasowe zabezpieczenia. Brak konta i opłat.
 
 ## Windows / Linux (źródła)

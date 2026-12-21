@@ -1439,7 +1439,7 @@ class App:
             except OSError as exc: messagebox.showerror(self.tr("app_name"),safe_text(exc),parent=self.root)
 
     def about(self):
-        messagebox.showinfo(self.tr("app_name"),f"{VERSION}\nPakerSoft.com · jkusa87-art · GPL-3.0-only\n"
+        messagebox.showinfo(self.tr("app_name"),f"{VERSION}\nPakerSoft · pakersoft.com · GPL-3.0-only\n"
             "https://pakersoft.com/ai-security/\n\n"+self.tr("warning"),parent=self.root)
 
     def close(self):
