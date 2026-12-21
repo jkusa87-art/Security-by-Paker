@@ -1,16 +1,25 @@
-# Android (niezweryfikowane źródła alfa)
+# Android — kandydat 0.20.0-beta.1 (RC25, versionCode 25)
 Natywny projekt Java, Android SDK 35, JDK 17, Gradle 8.9 / AGP 8.7.3.
-Wstępny package ID: io.github.jkusa87art.security. Nie jest jeszcze zatwierdzonym
-identyfikatorem dystrybucyjnym. Budowa: w tym folderze `gradle :app:assembleDebug`.
-Nie dystrybuować debugowego APK jako stabilnej aplikacji.
+Pakiet `io.github.jkusa87art.security`; do wewnętrznych testów można użyć
+`gradle :app:assembleDebug` z tego folderu. Debug nie jest podpisem wydania.
 Skanuje wyłącznie strumień pliku wybranego w systemowym selektorze.
-Od versionCode 24 ręczna lista skrótów jest zapisana lokalnie w prywatnym katalogu no-backup. Import zastępuje poprzednią listę po udanym zapisie; usunięcie wymaga potwierdzenia. Jest to lista niezweryfikowana. INTERNET od 0.13 służy opcjonalnej Liście Ostrzeżeń CERT Polska. Od versionCode 25 przygotowano osobny moduł podpisanej bazy PHF1, wyłączony do czasu przypięcia dedykowanego klucza i zgody użytkownika.
-Brak skanowania zainstalowanych aplikacji oraz pełnego silnika sygnaturowego.
-Dostawca dokumentów może udostępniać pliki z chmury niezależnie od aplikacji.
-14 wersji zasobów językowych, wybór wg ustawień systemu, brak ręcznego przełącznika.
-Opcjonalny AI Lab używa tych samych wag co Python; model profili syntetycznych,
-bez werdyktu malware. Rdzeń Java skompilowany i sprawdzony poza Androidem.
-Brak testów kompilacji APK, emulatora i urządzenia — lokalny SDK nie jest dostępny.
+51 historycznych wskaźników SHA-256, test EICAR i lokalna lista ręczna
+(od versionCode 24 w prywatnym katalogu no-backup, jej zastąpienie lub usunięcie
+wymaga działania użytkownika). Bez ClamAV, YARA, skanowania zainstalowanych
+aplikacji i gwarancji wykrywania malware. Brak trafienia = Nieznany.
+INTERNET służy wyłącznie opcjonalnej Liście Ostrzeżeń CERT Polska i konfiguracji
+PHF1; osobna zgoda, PHF1 nieaktywny bez klucza wydawcy. Brak innych uprawnień
+w manifeście. Dostawca dokumentów może niezależnie udostępniać pliki z chmury.
+14 zasobów językowych z ręcznym wyborem lub ustawieniem systemowym, motyw
+jasny/ciemny/systemowy; brakujące tłumaczenia mogą korzystać z angielskiego.
+Opcjonalne AI Lab jest modelem syntetycznych profili, nie werdyktem malware.
+Aktualny kandydat przechodzi pełne CI Android API 35 (build, lint, testy UI,
+przechowywania, transportu i baz). Podpisany RC25 przeszedł aktualizację z RC22
+na emulatorze i właściciel potwierdził aktualizację bez odinstalowania na telefonie.
+Nie jest wydaniem publicznym; fizyczne testy skanu i analizy wiadomości oraz
+pozostałe bramki wydania wymagają potwierdzenia. [Stan](../docs/BETA_READINESS.md).
+
+## Historia rozwoju (opisy historyczne)
 
 0.3: AI Link uses the bundled numerical model on ASCII hostnames (IPv6 and raw
 Unicode refused on Android; Punycode accepted). Anti-Scam opens when the user
@@ -42,6 +51,6 @@ Przed każdą dystrybucją sprawdzić rzeczywiście wydane poprzednie APK i kand
 `python dev/verify_android_upgrade.py --tools /path/to/build-tools/35.0.0 --channel pilot --certificate-sha256 PIN previous.apk candidate.apk`.
 PIN to niezależnie zatwierdzony odcisk certyfikatu kanału; nie odczytujemy go
 automatycznie z kandydata. Potem instalacja `adb install -r` i kontrola zachowania
-danych, ustawień i uprawnień. Produkcja pozostaje zablokowana do weryfikacji
-podpisu produkcyjnego. Piloty 21 podpisane różnymi kluczami jednorazowymi nie
+danych, ustawień i uprawnień. Weryfikacja rzeczywistej aktualizacji podpisanego RC22→RC25 w CI zakończyła się
+sukcesem; publiczne wydanie nadal wymaga weryfikacji kompletnego kandydata. Piloty 21 podpisane różnymi kluczami jednorazowymi nie
 są aktualizowalne przez nowy klucz; nie obchodzić zabezpieczeń Androida.

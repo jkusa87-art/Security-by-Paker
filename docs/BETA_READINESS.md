@@ -1,8 +1,9 @@
 # Ochrona AI by Paker – 0.20.0-beta.1 (kandydat rozwojowy)
 
 **Nie jest to wydanie produkcyjne ani zamiennik działającego antywirusa.**
-Ta wersja jest gromadzona w gałęzi ai-security-development; stabilny katalog,
-strona, aktualizacje i podpisy produkcyjne pozostają nienaruszone.
+Zweryfikowane źródła przeniesiono do dedykowanego repozytorium
+`jkusa87-art/AI-Security-by-Paker` i scalono do main. Aktywny katalog,
+publiczne wydania oraz dotychczasowe klucze podpisujące pozostają nienaruszone.
 
 | Kontrola | Realizacja / warunek przed wydaniem |
 |---|---|
@@ -34,3 +35,49 @@ aktualizacji, niezależna ocena detekcji i prywatności, produkcyjne podpisy ora
 Defendera ani innych zabezpieczeń. Nie deklarować automatycznego monitorowania
 komunikatorów lub rozmów, blokowania aplikacji zdalnych ani pełnej ochrony
 w czasie rzeczywistym, zanim takie moduły nie zostaną rzeczywiście wdrożone.
+
+
+## Najnowsze potwierdzone kontrole (21.12.2026)
+
+- Migracja źródeł: PR #1, commit po scaleniu `6403a6f1011049cdffb6c5b80f2fbd7883e12266`.
+  Pełne CI Windows/Linux/Android: przebiegi 50860394449 i 50860691492.
+- Przygotowanie offline klucza PHF1: PR #3, commit po scaleniu
+  `143bd34c5724e5621f8c89c5581dee4118ec5819`. Pełne CI: 50861874957 i
+  50861881707, oba zaliczone. Nie utworzono klucza produkcyjnego.
+- Podpisany RC25 (test-only): Paker-Menedzer run 50812231419; APK SHA-256
+  `199a311e63e06be70c1ed6bd48103c25794d42ff37cdd6d8846d8d99aadb81a0`,
+  nieprzebudowywany do tej kontroli. Test emulatora: rzeczywisty upgrade RC22→RC25,
+  identyczny niezależnie przypięty certyfikat, zachowana zgoda CERT, poprawny
+  package ID, versionCode 25, INTERNET i brak flagi debuggable. Właściciel
+  potwierdził aktualizację na telefonie bez odinstalowania. Nie potwierdzono
+  niezależnie certyfikatu na fizycznym urządzeniu; skan i Anti-Scam wymagają testu.
+- Windows: rzeczywiste testy ClamAV i YARA na syntetycznych danych w instalatorze
+  oraz testy blokady plików, reinstalacji i dezinstalacji. NSIS/MSIX bez podpisu
+  produkcyjnego; brak fizycznego testu tego dokładnego instalatora na Win10/11.
+- Lokalny pełny zestaw z narzędziem PHF1: 493 testy, 481 zaliczonych, 12 pominiętych,
+  0 błędów. To nie jest niezależny pomiar skuteczności ochrony.
+
+## Minimalna sesja testowa na fizycznym Androidzie (dotychczasowy RC25)
+
+Nie wyłączaj Play Protect, nie odinstalowuj aplikacji i nie wykorzystuj
+prawdziwych kodów, wiadomości, haseł ani danych osobowych. Nie instaluj nowego
+APK do tego testu — chodzi o już zainstalowany podpisany RC25.
+
+1. Skanowanie → Wybierz pliki: wybierz nieszkodliwy lokalny plik tekstowy,
+   np. samodzielnie utworzony `paker-test.txt`. Oczekuj wyniku „Nieznany”,
+   rozmiaru, szczegółów i braku awarii (brak trafienia nie jest zapewnieniem
+   bezpieczeństwa). Nie zmieniaj swojej importowanej listy skrótów.
+2. Narzędzia → Sprawdź podejrzaną wiadomość → wklej przykładowy fikcyjny tekst:
+   „Hej, podeślesz mi kod BLIK? Muszę pilnie zapłacić. Oddam wieczorem.”
+   Oczekuj silnych sygnałów oszustwa i zalecenia niezależnej weryfikacji.
+   Nie wysyłaj tej wiadomości nikomu i nie podawaj prawdziwego kodu.
+3. Opcjonalnie wpisz zwykły tekst „Spotkajmy się jutro o 15:00.”; oczekuj
+   braku rozpoznanego wzorca, nie deklaracji bezpieczeństwa. Opuść ekran;
+   tekst i wynik powinny zostać wyczyszczone.
+4. Zmień motyw i język, wróć do Skanowanie oraz Bazy. Sprawdź, czy ustawienia
+   CERT zachowały się po ponownym uruchomieniu. Nie wymuszaj pobierania.
+
+Zapisz tylko PASS/FAIL dla pozycji, model urządzenia i wersję Androida (bez
+ścieżek, numerów telefonu, prywatnej treści czy zrzutów chronionych ekranów).
+Nie wymagamy dezaktywacji FLAG_SECURE. Ta próba nie jest testem skuteczności
+na rzeczywistych zagrożeniach. Wszystkie osobne bramki produkcyjne nadal obowiązują.

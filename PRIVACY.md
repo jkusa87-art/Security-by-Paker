@@ -1,4 +1,4 @@
-# Prywatność / Privacy (0.19.0-alpha)
+# Prywatność / Privacy — 0.20.0-beta.1 (kandydat / candidate)
 Program analizuje wyłącznie pliki wskazane w systemowym selektorze lub ścieżki
 podane w CLI. Analizy są lokalne. Od 0.12 opcjonalne pobieranie baz wyłącznie po świadomym
 włączeniu przez użytkownika desktop. Brak telemetrii, konta, przesyłania
@@ -9,7 +9,7 @@ baz FreshClam jest odrębnym, świadomym działaniem. Androidowy dostawca
 dokumentów może niezależnie pobierać plik z chmury, jeśli użytkownik wybierze
 taki dokument.
 
-Desktop zapamiętuje jedynie wybrany język oraz motyw w lokalnym pliku preferencji.
+Desktop zapamiętuje język, motyw, odwołalną decyzję o pobieraniu i ustawienia lokalnych silników w pliku preferencji; Android zapisuje język i motyw, zgody na publiczne bazy, lokalną listę skrótów i opcjonalny numer zaufanej osoby, wyłącznie lokalnie.
 Historia skanowania i zaimportowana niepodpisana lista skrótów na desktopie są w pamięci. Android od versionCode 24 przechowuje ręcznie importowaną listę skrótów i etykiet w prywatnym katalogu no-backup. Nie przechowuje ścieżki pierwotnego pliku listy ani jej komentarzy. Użytkownik może zastąpić lub usunąć listę; nie jest ona wysyłana.
 Podpisana baza jest zapisywana lokalnie zgodnie z opisem 0.11. Raport
 eksportowany na żądanie zawiera ścieżki, skróty i wyniki; może zawierać dane
@@ -18,9 +18,30 @@ pozwoleń do URI, aplikacja nie zapisuje próbek. System lub dostawca plików mo
 mieć własną historię wyboru.
 
 AI Lab analizuje histogram bajtów w tym samym lokalnym strumieniu, co SHA-256,
-bez zapisywania zawartości ani cech wejściowych. Domyślnie wyłączony.
+bez zapisywania zawartości ani cech wejściowych. Domyślnie wyłączony na Androidzie; w kandydacie desktopowym domyślnie włączany, jeśli dostępny, z możliwością wyłączenia.
 Opcjonalny raport obejmuje wersję modelu i eksperymentalny wynik, nie
 pełny histogram. Żaden wynik, cecha lub plik nie trafia do sieci.
+
+## Current candidate — summary (EN)
+The app computes selected-file hashes and analyzes user-provided links and
+messages locally; no telemetry, accounts, sample uploads or automatic
+message/call monitoring. Windows can provision the pinned official ClamAV
+engine, refresh its managed signature cache and fetch the CERT Polska bulk
+warning list after the user's revocable consent. Public providers receive
+normal request metadata (including IP), not analyzed file hashes, URLs or
+messages. Automatic refresh is limited to open application sessions. Android
+may remember consent for the CERT list and optionally use a manually imported
+local hash list; the PHF1 signed feed is disabled without a production key.
+No Android broad storage or sensitive permissions; INTERNET is declared.
+Android local preferences include presentation, consent and an optional trusted
+number; users control calls/messages via system apps. Password generation is
+local; the experimental Windows vault and isolation-copy tools are for harmless
+fictional data only, pending independent review. Other OS components, selected
+file providers, keyboards, and external applications have their own behavior.
+See the detailed historical descriptions and the current Windows configuration
+below. Neither platform provides full real-time antivirus protection.
+
+## Historia zmian prywatności / privacy history (historical descriptions)
 
 ## Moduły 0.3
 Adresy i świadomie przekazane wiadomości są przetwarzane lokalnie, bez historii,

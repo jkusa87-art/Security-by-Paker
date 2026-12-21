@@ -1,4 +1,4 @@
-# AI Security by Paker 0.19.0-alpha
+# AI Security by Paker 0.20.0-beta.1
 
 > Development candidate 0.20.0-beta.1 — [readiness gates](docs/BETA_READINESS.md). Not a stable release.
 Experimental, read-only on-demand scanner, **not a complete antivirus**.
@@ -15,21 +15,31 @@ python -m unittest discover -s tests -v
 
 Hash lookup uses a known EICAR test hash and optional user-provided TSV lists.
 Without an installed, explicitly selected trusted ClamAV engine, a non-match
-is unknown, not clean. ClamAV itself and its signature data are not bundled.
+is unknown, not clean. ClamAV and its signature data are not embedded; the Windows candidate can provision the pinned official engine and use FreshClam after revocable consent.
 A match from an imported list is a review signal only.
 
-AI Lab is optional and disabled by default. It runs a genuine trained logistic
+AI Lab is optional: off by default on Android, enabled by default on the current desktop candidate if available, and reversible. It runs a genuine trained logistic
 classifier locally, but the training and holdout are harmless synthetic
 byte profiles. Its score is not a probability of malware, it never changes
 the security verdict, and it requires no internet or account. The experimental
 research training/import pipeline accepts curated histogram-only data; it
 has not been validated on actual malware. See [model card](docs/AI_MODEL.md).
 
-The Android Java source uses the system picker and no broad permissions.
-Its portable hash and ML core passed JVM checks, but the APK has not been built or
-device-tested. The desktop GUI and real ClamAV engine were not run here.
-Source preview is published; no signed installer yet. See [Polish README](README.md),
-[roadmap](docs/ROADMAP.md) and [test record](docs/TESTS.md).
+Android RC25 is a native app with three views, a language and theme selector,
+and selected-file scanning via the system picker. It includes SHA-256, EICAR
+(test), 51 historical indicators and an optional persistent manual list.
+No ClamAV, YARA, vault or installed-app scanning on Android. A non-match
+remains unknown. INTERNET is declared for consent-based public database
+updates; PHF1 stays disabled until the publisher key is configured. No broad
+storage, SMS, microphone, notification or accessibility permission is requested.
+Package `io.github.jkusa87art.security`, versionCode 25, versionName
+`0.20.0-beta.1`. The signed test candidate passed the RC22 upgrade on an
+emulator, and the owner reports a successful in-place phone upgrade. Windows
+CI exercised the packaged local engines, installation and uninstall; the
+setup is not production-signed. No public release yet. See [Polish README](README.md),
+[readiness](docs/BETA_READINESS.md) and [test record](docs/TESTS.md).
+
+## Development history (historical statements, not current test status)
 
 ## v0.3 additions (experimental)
 - Local URL hostname morphology classifier trained on UCI PhiUSIIL; no browsing.
