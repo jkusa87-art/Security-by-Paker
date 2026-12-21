@@ -7,19 +7,37 @@ ManifestDPIAware true
 !include "LogicLib.nsh"
 !include "nsDialogs.nsh"
 !define VERSION "0.20.0-beta.1"
-!define KEY "Software\Microsoft\Windows\CurrentVersion\Uninstall\PakerSecurityPreviewNSIS"
-!define GROUP "$SMPROGRAMS\PakerSoft\AI Security Preview"
-Name "AI Security by Paker (Preview)"
-OutFile "..\release-preview\AI-Security-by-Paker-0.20.0-beta.1-Windows-x64-UNSIGNED-test-setup.exe"
-InstallDir "$LOCALAPPDATA\Programs\AI Security by Paker NSIS Preview"
+!ifdef PAKER_RELEASE_CANDIDATE
+  ; Production identity for isolated CI validation only. Output is UNSIGNED.
+  !define KEY "Software\Microsoft\Windows\CurrentVersion\Uninstall\PakerSecurity"
+  !define GROUP "$SMPROGRAMS\PakerSoft\AI Security"
+  !define CHANNEL_NAME "AI Security by Paker (Beta)"
+  !define DISPLAY_SUFFIX " (Beta)"
+  !define MARKER_FILE "paker-security-release.id"
+  !define MARKER_VALUE "PAKER-SECURITY-NSIS-RELEASE-1"
+  !define FILE_DESCRIPTION "AI Security by Paker beta release candidate setup"
+  OutFile "..\release-candidate\AI-Security-by-Paker-0.20.0-beta.1-Windows-x64-UNSIGNED-release-candidate.exe"
+  InstallDir "$LOCALAPPDATA\Programs\AI Security by Paker"
+!else
+  !define KEY "Software\Microsoft\Windows\CurrentVersion\Uninstall\PakerSecurityPreviewNSIS"
+  !define GROUP "$SMPROGRAMS\PakerSoft\AI Security Preview"
+  !define CHANNEL_NAME "AI Security by Paker (Preview)"
+  !define DISPLAY_SUFFIX " (Preview)"
+  !define MARKER_FILE "paker-security-preview.id"
+  !define MARKER_VALUE "PAKER-SECURITY-NSIS-PREVIEW-1"
+  !define FILE_DESCRIPTION "AI Security by Paker unsigned test setup"
+  OutFile "..\release-preview\AI-Security-by-Paker-0.20.0-beta.1-Windows-x64-UNSIGNED-test-setup.exe"
+  InstallDir "$LOCALAPPDATA\Programs\AI Security by Paker NSIS Preview"
+!endif
+Name "${CHANNEL_NAME}"
 InstallDirRegKey HKCU "${KEY}" "InstallLocation"
 RequestExecutionLevel user
 SetCompressor /SOLID lzma
 BrandingText "PakerSoft.com | ${VERSION}"
 VIProductVersion "0.20.0.1"
-VIAddVersionKey "ProductName" "AI Security by Paker (Preview)"
+VIAddVersionKey "ProductName" "${CHANNEL_NAME}"
 VIAddVersionKey "CompanyName" "Paker"
-VIAddVersionKey "FileDescription" "AI Security by Paker unsigned test setup"
+VIAddVersionKey "FileDescription" "${FILE_DESCRIPTION}"
 VIAddVersionKey "LegalCopyright" "Copyright © 2026 jkusa87-art – GPL v3"
 VIAddVersionKey "FileVersion" "${VERSION}"
 VIAddVersionKey "ProductVersion" "${VERSION}"
@@ -102,18 +120,18 @@ Function CheckWritable
   writable_done:
 FunctionEnd
 
-Section "Preview"
+Section "Application"
   SetShellVarContext current
   ; An existing nonempty directory is not an update target unless it contains
-  ; this dedicated preview identity. Never remove unknown files.
+  ; this dedicated channel identity. Never remove unknown files.
   IfFileExists "$INSTDIR\*.*" 0 install
-  IfFileExists "$INSTDIR\paker-security-preview.id" 0 wrongdir
+  IfFileExists "$INSTDIR\${MARKER_FILE}" 0 wrongdir
   ClearErrors
-  FileOpen $0 "$INSTDIR\paker-security-preview.id" r
+  FileOpen $0 "$INSTDIR\${MARKER_FILE}" r
   IfErrors wrongdir
   FileRead $0 $1
   FileClose $0
-  StrCmp $1 "PAKER-SECURITY-NSIS-PREVIEW-1" install wrongdir
+  StrCmp $1 "${MARKER_VALUE}" install wrongdir
   wrongdir:
     IfSilent +2 0
     MessageBox MB_ICONSTOP "$(T_DIRECTORY)"
@@ -123,7 +141,7 @@ Section "Preview"
     ; Check every existing file that we will overwrite, including installer
     ; metadata. The generated list is exact, not a recursive scan of user data.
     !include "payload-preflight.nsh"
-    StrCpy $0 "$INSTDIR\paker-security-preview.id"
+    StrCpy $0 "$INSTDIR\${MARKER_FILE}"
     Call CheckWritable
     StrCpy $0 "$INSTDIR\Uninstall.exe"
     Call CheckWritable
@@ -140,11 +158,11 @@ Section "Preview"
     ClearErrors
     SetOutPath "$INSTDIR"
     IfErrors write_failed
-    StrCpy $0 "$INSTDIR\paker-security-preview.id"
+    StrCpy $0 "$INSTDIR\${MARKER_FILE}"
     ClearErrors
     FileOpen $2 "$0" w
     IfErrors write_failed
-    FileWrite $2 "PAKER-SECURITY-NSIS-PREVIEW-1"
+    FileWrite $2 "${MARKER_VALUE}"
     IfErrors marker_write_failed
     FileClose $2
     IfErrors write_failed
@@ -155,7 +173,7 @@ Section "Preview"
     CreateDirectory "${GROUP}"
     !insertmacro ClearPreviewShortcuts
     CreateShortCut "${GROUP}\$(T_APP).lnk" "$INSTDIR\AI-Security-by-Paker.exe"
-    WriteRegStr HKCU "${KEY}" "DisplayName" "$(T_APP) (Preview)"
+    WriteRegStr HKCU "${KEY}" "DisplayName" "$(T_APP)${DISPLAY_SUFFIX}"
     WriteRegStr HKCU "${KEY}" "Publisher" "Paker"
     WriteRegStr HKCU "${KEY}" "DisplayVersion" "${VERSION}"
     WriteRegStr HKCU "${KEY}" "DisplayIcon" '"$INSTDIR\AI-Security-by-Paker.exe",0'
@@ -179,7 +197,7 @@ Section "Uninstall"
   SetShellVarContext current
   ; Remove only the package manifest's exact files and empty directories.
   !include "payload-uninstall.nsh"
-  Delete "$INSTDIR\paker-security-preview.id"
+  Delete "$INSTDIR\${MARKER_FILE}"
   Delete "$INSTDIR\Uninstall.exe"
   ReadRegStr $0 HKCU "${KEY}" "InstallLocation"
   StrCmp $0 "$INSTDIR" 0 done

@@ -23,6 +23,7 @@ scan-report*.json
 # Local build products (never include in source archives).
 dist/
 release-preview/
+release-candidate/
 *.spec
 
 release-msix-preview/

@@ -71,3 +71,24 @@ database update and is not retried through alternative hosts.
 output and time limits. No retry through another host or bypass. The worker
 reserves a durable cooldown in the per-user app state folder before network
 access; regression coverage includes clock rollback and invalid state.
+
+
+## 0.20.0-beta.1 — validation of future Windows release identity
+
+The existing NSIS Preview remains unchanged in identity and output directory.
+On disposable GitHub-hosted CI only, the same validated application payload is
+also compiled as an **unsigned release-identity candidate**. Its distinct
+HKCU uninstall key is `PakerSecurity`, install directory is `AI Security by
+Paker`, and its own marker prevents installing into the Preview folder or vice
+versa. CI checks the actual registrations, both directions of cross-channel
+rejection (all installed hashes unchanged), local packaged engine smoke,
+locked-library update rejection and retry, same-candidate reinstall, and
+non-destructive uninstallation while preserving the Preview registration.
+The candidate remains in `release-candidate/` with TEST-ONLY information and a
+SHA-256 manifest; no upload or auto-install on a real device. It is not a
+production-signed package or evidence of upgrading a prior stable release.
+Preview and candidate must not be used concurrently: their user settings/cache
+are intentionally shared across the same user's installations. Do not remove
+an existing Preview installation automatically. Before distribution, obtain
+actual Authenticode signing and validate the final signed bytes, installer
+lifecycle and all independent release acceptance gates.
