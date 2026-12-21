@@ -101,9 +101,15 @@ def _open_exclusive(path):
     k.CreateFileW.argtypes = [w.LPCWSTR, w.DWORD, w.DWORD, ctypes.c_void_p, w.DWORD, w.DWORD, w.HANDLE]
     k.CreateFileW.restype = w.HANDLE
     # GENERIC_READ|DELETE, FILE_SHARE_READ, OPEN_EXISTING, OPEN_REPARSE_POINT
-    handle = k.CreateFileW(str(path), 0x80000000 | 0x00010000, 1, None, 3, 0x00200000, None)
-    if handle is None or handle == ctypes.c_void_p(-1).value:
-        raise ctypes.WinError(ctypes.get_last_error())
+    # The resident antivirus or the indexer may hold a new file for a moment.
+    for attempt in range(12):
+        handle = k.CreateFileW(str(path), 0x80000000 | 0x00010000, 1, None, 3, 0x00200000, None)
+        if handle is not None and handle != ctypes.c_void_p(-1).value:
+            break
+        error = ctypes.get_last_error()
+        if error not in (32, 33) or attempt == 11:
+            raise ctypes.WinError(error)
+        time.sleep(.15)
     return msvcrt.open_osfhandle(handle, os.O_RDONLY | os.O_BINARY)
 
 

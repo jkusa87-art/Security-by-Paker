@@ -91,7 +91,8 @@ class WindowTests(unittest.TestCase):
         from desktop.app import App
         errors = []
         root.report_callback_exception = lambda kind, value, trace: errors.append(value)
-        with tempfile.TemporaryDirectory() as tmp, patch.dict(os.environ, {"APPDATA": tmp, "LOCALAPPDATA": tmp, "XDG_DATA_HOME": tmp}):
+        with tempfile.TemporaryDirectory() as tmp, patch.dict(os.environ, {"APPDATA": tmp, "LOCALAPPDATA": tmp, "XDG_DATA_HOME": tmp}), \
+                patch("desktop.pages.messagebox.showwarning", side_effect=AssertionError("unexpected message")):
             app = App(root, automatic_setup=False)
             app.lang = "pl"
             app.defender_enabled.set(False)
