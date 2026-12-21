@@ -105,3 +105,27 @@ publikacji: operator musi potwierdzić, że wskazany poprzednik jest
 rzeczywiście ostatnim publicznym wydaniem. Nie używać trybu initial w
 celu resetowania sekwencji ani powtórnego wydania. Nie ma jeszcze
 produkcyjnego klucza ani automatycznego publikowania.
+
+### Jednorazowe przygotowanie klucza wydawcy (offline)
+
+Narzędzie `dev/provision_android_feed_key.py` można uruchomić **tylko na
+zaufanym komputerze właściciela, w trybie offline i poza CI**, z zainstalowaną
+biblioteką cryptography. Uruchom polecenie z katalogu głównego repozytorium. Wskaż nowy, nieistniejący katalog w istniejącym,
+zaszyfrowanym i ograniczonym do właściciela magazynie poza repozytorium:
+
+```powershell
+py -3.12 -m dev.provision_android_feed_key --output-dir "X:\Bezpieczny-magazyn\Paker-PHF1"
+```
+
+Własnoręcznie potwierdź jednorazowe utworzenie i wpisz silne hasło
+(nie w argumentach, nie w czacie). Narzędzie zapisuje zaszyfrowany PKCS#8 P-256,
+sprawdza możliwość odszyfrowania oraz tworzy publiczny DER i JSON z odciskiem.
+Nie nadpisuje istniejącego katalogu, nie pobiera ani nie wysyła danych.
+Uprawnienia katalogu na Windows zależą od zabezpieczenia wybranego rodzica.
+Zabezpiecz kopię odzyskiwania klucza i hasła osobno. Jeśli zapis przerwie się,
+nie używaj niekompletnego zestawu; sprawdź stan na komputerze właściciela.
+
+Do niezależnego przeglądu przekazuj **wyłącznie `feed-public.json`** i potwierdzony
+osobnym kanałem odcisk SPKI SHA-256. Prywatny PEM oraz hasło nigdy nie trafiają
+do repozytorium, logów, artefaktów CI ani asystenta. Nie używać klucza z testów.
+Prawdziwy klucz produkcyjny nie został jeszcze utworzony ani wpisany do APK.
