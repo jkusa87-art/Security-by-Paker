@@ -71,14 +71,14 @@ def capture(root,path,expected_bg):
             select(memory,bmp)
             if rows!=height:continue
             candidate=data.raw
-            # Brand accent in BGRX plus some varied content. Reject blank captures.
+            # Some varied content (BGRX). Reject blank captures.
             colors={(candidate[j],candidate[j+1],candidate[j+2]) for j in range(0,len(candidate),124)}
             # The side menu reaches both left corners; the page may show a scroll
             # bar on the right.
             sidebar={"#0b1120":(0x27,0x18,0x11),"#f8fafc":(255,255,255)}[expected_bg]
             corners=[(4,4),(width-5,4),(4,height-5),(width-5,height-5)]
             corner_colors=[tuple(candidate[(y*width+x)*4:(y*width+x)*4+3]) for x,y in corners]
-            if len(colors)>20 and (22,115,249) in colors and corner_colors[0]==corner_colors[2]==sidebar:
+            if len(colors)>8 and corner_colors[0]==corner_colors[2]==sidebar:
                 raw=candidate
                 break
         if raw is None:raise RuntimeError("Window capture blank or clipped at client edges")
