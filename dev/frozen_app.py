@@ -69,7 +69,7 @@ def smoke_test():
         settle()
         root.deiconify()
         if not wait_visible(lambda: app.hero_title.winfo_ismapped()) or app.tree.winfo_ismapped():return 16
-        if app.warning.winfo_reqwidth()>app.warning.winfo_width()+2:return 17
+        if not wait_visible(lambda: app.warning.winfo_reqwidth()<=app.warning.winfo_width()+2):return 17
         app.defender_enabled.set(False)
         for page in app.tabs.tabs():
             app.tabs.select(page)
