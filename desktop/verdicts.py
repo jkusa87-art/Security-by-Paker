@@ -23,6 +23,14 @@ def group(result, known=()):
     return "unchecked"
 
 
+def checked_count(results):
+    """Files that were really checked: the total of the groups shown below it.
+
+    The same rule applies during and after a scan, so the number never drops.
+    """
+    return sum(group(r) != "unchecked" for r in results)
+
+
 def engine_used(results):
     return any(e.state == "no_detections" for r in results for e in r.evidence)
 

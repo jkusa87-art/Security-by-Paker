@@ -9,19 +9,20 @@ from tkinter import ttk,filedialog,messagebox,simpledialog
 from shared.vault import (FIELDS,MAX_ENTRIES,VaultError,VaultUnavailable,backend_available,
                           read_vault,save_new_vault,validate_entries)
 from shared.passwords import generate_password
+from .appearance import FONT,ControlArt,RoundedCard,fill_wrap,palette,style_widgets,system_dark
 
 IDLE_SECONDS=300
 REVEAL_SECONDS=15
 
 class VaultWindow:
-    def __init__(self,parent,tr,standalone=False):
+    def __init__(self,parent,tr,standalone=False,dark=None):
         self.parent,self.tr=parent,tr
         self.title=tr("vault_preview")
         self.standalone=standalone
         self.window=parent if standalone else tk.Toplevel(parent)
         self.window.title(self.title)
         self.window.geometry("900x620")
-        self.window.minsize(720,520)
+        self.window.minsize(780,560)
         if not standalone:self.window.transient(parent)
         self.entries=[]
         self.index=None
@@ -34,55 +35,85 @@ class VaultWindow:
         self.tick_job=None
         self.deadline=time.monotonic()+IDLE_SECONDS
         self.vars={key:tk.StringVar(master=self.window) for key in FIELDS}
-        frame=ttk.Frame(self.window,padding=16)
+        if standalone:self.apply_look(system_dark() if dark is None else dark)
+        frame=ttk.Frame(self.window,padding=(24,18,24,14))
         frame.pack(fill="both",expand=True)
-        ttk.Label(frame,text=self.title,font=("TkDefaultFont",17,"bold")).pack(anchor="w")
-        ttk.Label(frame,text=tr("vault_warning"),wraplength=670,justify="left").pack(fill="x",pady=(6,12))
-        filebar=ttk.Frame(frame)
-        filebar.pack(fill="x",pady=(0,8))
+        ttk.Label(frame,text=self.title,style="Title.TLabel").pack(anchor="w")
+        # Wrapped from the start, so the minimum height below counts every line.
+        fill_wrap(ttk.Label(frame,text=tr("vault_warning"),style="Sub.TLabel",justify="left",wraplength=700)).pack(fill="x",pady=(4,12))
+        # The bottom rows are packed first: they stay visible in a small window.
+        foot=ttk.Frame(frame)
+        foot.pack(side="bottom",fill="x",pady=(10,0))
+        self.status=ttk.Label(foot,style="Sub.TLabel")
+        self.status.pack(side="left")
+        self.timer=ttk.Label(foot,style="Sub.TLabel")
+        self.timer.pack(side="right")
+        files=RoundedCard(frame,padding=(14,12))
+        files.pack(fill="x",pady=(0,12))
         file_actions=(("vault_new",self.new),("vault_open",self.open),("vault_save",self.save),("vault_lock",self.close))
         for i,(label,callback) in enumerate(file_actions):
-            filebar.columnconfigure(i%2,weight=1)
-            ttk.Button(filebar,text=tr(label),command=callback).grid(row=i//2,column=i%2,sticky="ew",padx=3,pady=2)
+            files.columnconfigure(i%2,weight=1,uniform="files")
+            ttk.Button(files,text=tr(label),command=callback).grid(row=i//2,column=i%2,sticky="ew",padx=4,pady=4)
         body=ttk.Frame(frame)
         body.pack(fill="both",expand=True)
-        left=ttk.Frame(body)
-        left.pack(side="left",fill="both",expand=True,padx=(0,12))
-        self.tree=ttk.Treeview(left,show="tree",selectmode="browse",height=10)
+        body.columnconfigure(0,weight=1,uniform="body")
+        body.columnconfigure(1,weight=2,uniform="body")
+        body.rowconfigure(0,weight=1)
+        left=RoundedCard(body,padding=12)
+        left.grid(row=0,column=0,sticky="nsew",padx=(0,12))
+        self.tree=ttk.Treeview(left,show="tree",selectmode="browse",height=6)
         scrollbar=ttk.Scrollbar(left,orient="vertical",command=self.tree.yview)
         self.tree.configure(yscrollcommand=scrollbar.set)
         scrollbar.pack(side="right",fill="y")
         self.tree.pack(fill="both",expand=True)
         self.tree.bind("<<TreeviewSelect>>",self.select)
-        right=ttk.Frame(body)
-        right.pack(side="left",fill="both",expand=True)
+        right=RoundedCard(body,padding=(18,14))
+        right.grid(row=0,column=1,sticky="nsew")
         labelkeys={"title":"vault_title","username":"vault_user","site":"vault_site","password":"vault_secret"}
         self.fields={}
-        for field in FIELDS:
-            ttk.Label(right,text=tr(labelkeys[field])).pack(anchor="w")
-            widget=ttk.Entry(right,textvariable=self.vars[field],show="*" if field=="password" else "",width=34)
-            widget.pack(fill="x",pady=(2,6))
+        form=ttk.Frame(right,style="Surface.TFrame")
+        form.pack(fill="x")
+        for i,field in enumerate(FIELDS):
+            # Two columns keep every button visible at the smallest window size.
+            form.columnconfigure(i%2,weight=1,uniform="fields")
+            cell=ttk.Frame(form,style="Surface.TFrame")
+            cell.grid(row=i//2,column=i%2,sticky="sew",padx=(0,4) if i%2==0 else (4,0))
+            fill_wrap(ttk.Label(cell,text=tr(labelkeys[field]),style="CardMuted.TLabel",justify="left")).pack(fill="x")
+            widget=ttk.Entry(cell,textvariable=self.vars[field],show="*" if field=="password" else "",width=12,font=(FONT,10))
+            widget.pack(fill="x",pady=(2,8))
             self.fields[field]=widget
         self.secret=self.fields["password"]
-        row=ttk.Frame(right)
-        row.pack(fill="x",pady=(2,8))
-        ttk.Button(row,text=tr("vault_reveal"),command=self.reveal).pack(side="left",padx=(0,4))
-        ttk.Button(row,text=tr("vault_generate"),command=self.generate).pack(side="left")
-        editbar=ttk.Frame(right)
+        row=ttk.Frame(right,style="Surface.TFrame")
+        row.pack(fill="x",pady=(2,10))
+        for i,(label,callback) in enumerate((("vault_reveal",self.reveal),("vault_generate",self.generate))):
+            row.columnconfigure(i,weight=1,uniform="secret")
+            ttk.Button(row,text=tr(label),command=callback).grid(row=0,column=i,sticky="ew",padx=(0 if i==0 else 4,4 if i==0 else 0))
+        editbar=ttk.Frame(right,style="Surface.TFrame")
         editbar.pack(fill="x")
-        ttk.Button(editbar,text=tr("vault_add"),command=self.new_entry).pack(side="left",padx=(0,4))
-        ttk.Button(editbar,text=tr("vault_apply"),command=self.apply).pack(side="left",padx=(0,4))
-        ttk.Button(editbar,text=tr("vault_delete"),command=self.delete).pack(side="left")
-        self.status=ttk.Label(frame)
-        self.status.pack(anchor="w",pady=(10,0))
-        self.timer=ttk.Label(frame)
-        self.timer.pack(anchor="w")
+        edits=(("vault_apply",self.apply,"Accent.TButton"),("vault_add",self.new_entry,"TButton"),("vault_delete",self.delete,"TButton"))
+        for i,(label,callback,style) in enumerate(edits):
+            editbar.columnconfigure(i,weight=1)
+            ttk.Button(editbar,text=tr(label),command=callback,style=style).grid(row=0,column=i,sticky="ew",padx=(0 if i==0 else 4,4 if i<2 else 0))
+        # Longer texts or taller fonts may need more room than the usual minimum.
+        self.window.update_idletasks()
+        self.window.minsize(min(max(780,self.window.winfo_reqwidth()),self.window.winfo_screenwidth()-32),
+                            min(max(560,self.window.winfo_reqheight()),self.window.winfo_screenheight()-80))
         self.window.bind("<KeyPress>",self.activity,add="+")
         self.window.bind("<ButtonPress>",self.activity,add="+")
         self.window.protocol("WM_DELETE_WINDOW",self.close)
         if not standalone:self.window.grab_set()
         self.refresh()
         self.tick()
+
+    def apply_look(self,dark):
+        """A separate process has no styles of the main window: apply the same ones."""
+        colors=palette(dark)
+        self.style=ttk.Style(self.window)
+        self.style.theme_use("clam")
+        self.art=ControlArt(self.window,self.style)
+        self.window.configure(bg=colors.bg)
+        self.art.apply(colors)
+        style_widgets(self.window,self.style,colors,dark)
 
     def activity(self,_event=None):
         if not self.busy and not self.closed and not self.timed_out:

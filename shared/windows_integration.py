@@ -292,3 +292,17 @@ def startup_signal(item):
     if _SCRIPT.search(target):
         return "script"
     return None
+
+
+def allow_foreground(pid):
+    """Let a window opened by our own child process appear above the others."""
+    if os.name != "nt":
+        return False
+    try:
+        import ctypes
+        from ctypes import wintypes
+        allow = ctypes.WinDLL("user32").AllowSetForegroundWindow
+        allow.argtypes, allow.restype = [wintypes.DWORD], wintypes.BOOL
+        return bool(allow(pid))
+    except (OSError, AttributeError):
+        return False

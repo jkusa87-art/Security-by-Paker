@@ -34,7 +34,7 @@ from .process_window import ProcessWindow
 from .safe_text import safe_text
 from .evidence_text import evidence_text
 from .scan_status import scan_status_text
-from .appearance import ControlArt, palette, primary_work_area, fitted_window
+from .appearance import ControlArt, palette, primary_work_area, fitted_window, system_dark
 from .pages import Pages
 from .banner import Feed
 from .session_store import History, KnownFiles
@@ -243,14 +243,7 @@ class App(Pages):
     def dark(self):
         if self.theme != "system":
             return self.theme == "dark"
-        if os.name == "nt":
-            try:
-                import winreg
-                with winreg.OpenKey(winreg.HKEY_CURRENT_USER, r"Software\Microsoft\Windows\CurrentVersion\Themes\Personalize") as key:
-                    return winreg.QueryValueEx(key,"AppsUseLightTheme")[0] == 0
-            except OSError:
-                pass
-        return False
+        return system_dark()
 
     def theme_poll(self):
         if self.theme == "system" and self.dark()!=self._last_dark:
@@ -334,9 +327,23 @@ class App(Pages):
         # The child receives only the locale, never a secret or scan result.
         try:
             cmd,cwd=vault_command(language)
-            subprocess.Popen(cmd,cwd=cwd,env=child_environment())
+            process=subprocess.Popen(cmd,cwd=cwd,env=child_environment())
         except OSError:
-            messagebox.showwarning(self.tr("vault_preview"),self.tr("vault_error"),parent=self.root)
+            self.vault_failed()
+            return
+        windows.allow_foreground(process.pid)
+        self.watch_vault(process)
+
+    def watch_vault(self,process,checks=60):
+        """Report a vault process that ends with an error instead of showing a window."""
+        code=process.poll()
+        if code is None:
+            if checks>0 and not self.closing:self.root.after(500,self.watch_vault,process,checks-1)
+        elif code!=0 and not self.closing:
+            self.vault_failed()
+
+    def vault_failed(self):
+        messagebox.showwarning(self.tr("vault_preview"),self.tr("vault_start_failed"),parent=self.root)
 
     def password_dialog(self):
         length=simpledialog.askinteger(self.tr("module_password"),self.tr("password_length"),

@@ -2,10 +2,14 @@
 import base64
 from dataclasses import dataclass
 import math
+import os
 import struct
 import tkinter as tk
 import zlib
 from tkinter import ttk
+
+
+FONT = "Segoe UI"
 
 
 @dataclass(frozen=True)
@@ -99,6 +103,18 @@ def fitted_window(area):
 
 def palette(dark):
     return DARK if dark else LIGHT
+
+
+def system_dark():
+    """The Windows setting for apps; light where it cannot be read."""
+    if os.name == "nt":
+        try:
+            import winreg
+            with winreg.OpenKey(winreg.HKEY_CURRENT_USER, r"Software\Microsoft\Windows\CurrentVersion\Themes\Personalize") as key:
+                return winreg.QueryValueEx(key,"AppsUseLightTheme")[0] == 0
+        except OSError:
+            pass
+    return False
 
 
 def scan_metrics(result_count, summary):
@@ -444,3 +460,63 @@ def fill_wrap(label,margin=4,minimum=120):
         if int(str(label.cget("wraplength")) or 0)!=width:label.configure(wraplength=width)
     label.bind("<Configure>",fit)
     return label
+
+
+def style_widgets(root, style, p, dark):
+    """Colours and fonts shared by the main window and the separate vault window."""
+    font = (FONT, 10)
+    style.configure(".", background=p.bg, foreground=p.ink, font=font)
+    style.configure("Title.TLabel", font=(FONT, 20, "bold"))
+    style.configure("Sub.TLabel", foreground=p.muted)
+    style.configure("Notice.TLabel", background=p.warm, foreground=p.notice, padding=(10, 6))
+    for name in ("Face", "FaceDanger", "FaceReview"):
+        style.configure(name + ".TFrame", background=p.bg)
+    for name in ("Surface.TFrame", "Sidebar.TFrame", "Card.TFrame"):
+        style.configure(name, background=p.card, borderwidth=0)
+    for name, size, weight, color in (("Card", 10, "normal", p.ink), ("CardStrong", 10, "bold", p.ink),
+                                      ("CardTitle", 12, "bold", p.ink), ("CardMuted", 10, "normal", p.muted),
+                                      ("Hero", 18, "bold", p.ink), ("Brand", 12, "bold", p.ink),
+                                      ("SideMuted", 9, "normal", p.muted), ("Danger", 10, "bold", p.danger_text),
+                                      ("Review", 10, "bold", p.review_text), ("DangerHero", 15, "bold", p.danger_text),
+                                      ("ReviewHero", 15, "bold", p.review_text), ("PlainHero", 15, "bold", p.ink),
+                                      ("Good", 10, "bold", "#34d399" if dark else "#047857")):
+        style.configure(name + ".TLabel", background=p.card, foreground=color, font=(FONT, size, weight))
+    style.configure("Field.TFrame", background=p.card)
+    style.configure("TSeparator", background=p.line)
+    # Buttons: the face is an image, the colour behind it is the parent's.
+    for name, color, pad, size, weight, back in (
+            ("TButton", p.ink, (12, 5), 10, "normal", p.card), ("Header.TButton", p.ink, (6, 2), 9, "normal", p.card),
+            ("Link.TButton", p.notice, (8, 4), 10, "bold", p.card), ("Accent.TButton", p.on_brand, (14, 6), 10, "bold", p.card),
+            ("Dark.TButton", p.card, (16, 6), 10, "bold", p.card), ("Big.TButton", p.ink, (14, 11), 11, "bold", p.bg),
+            ("Big.Accent.TButton", p.on_brand, (22, 11), 12, "bold", p.card)):
+        style.configure(name, background=back, foreground=color, padding=pad, font=(FONT, size, weight), anchor="center")
+        style.map(name, foreground=[("disabled", blend(p.muted, p.card, .25))], background=[])
+    style.configure("Link.TButton", width=0)
+    style.configure("Round.TButton", background=p.bg, padding=0, width=0)
+    style.map("Round.TButton", background=[])
+    for name, color, weight in (("Nav.TButton", p.ink, "normal"), ("NavActive.TButton", p.notice, "bold")):
+        style.configure(name, background=p.card, foreground=color, padding=(4, 6), font=(FONT, 10, weight), anchor="w")
+        style.map(name, foreground=[], background=[])
+    style.configure("Card.TCheckbutton", background=p.card, foreground=p.ink, font=font, focuscolor=p.brand, padding=2)
+    style.map("Card.TCheckbutton", background=[("active", p.card)], foreground=[("disabled", p.muted)])
+    style.configure("Treeview", background=p.card, fieldbackground=p.card, foreground=p.ink, bordercolor=p.line,
+                    lightcolor=p.line, darkcolor=p.line, font=font, rowheight=max(27, int(root.tk.call("tk", "scaling") * 22)))
+    style.configure("Treeview.Heading", background=p.bg, foreground=p.muted, padding=7, relief="flat",
+                    bordercolor=p.line, lightcolor=p.bg, darkcolor=p.bg, font=(FONT, 9, "bold"))
+    style.map("Treeview.Heading", background=[("active", p.bg)])
+    style.map("Treeview", background=[("selected", p.warm)], foreground=[("selected", p.ink)])
+    field = dict(fieldbackground=p.card, foreground=p.ink, bordercolor=p.edge, lightcolor=p.card, darkcolor=p.card)
+    style.configure("TCombobox", background=p.card, arrowcolor=p.muted, padding=5, selectbackground=p.card,
+                    selectforeground=p.ink, **field)
+    style.map("TCombobox", fieldbackground=[("readonly", p.card)], foreground=[("disabled", p.muted), ("readonly", p.ink)],
+              background=[("active", p.card)], bordercolor=[("focus", p.brand)])
+    style.configure("TEntry", padding=(6, 3), insertcolor=p.ink, background=p.card, selectbackground=p.warm,
+                    selectforeground=p.ink, **field)
+    for option, value in (("background", p.card), ("foreground", p.ink), ("selectBackground", p.warm), ("selectForeground", p.ink)):
+        root.option_add("*TCombobox*Listbox." + option, value)
+    style.configure("Horizontal.TProgressbar", background=p.brand, troughcolor=p.line, bordercolor=p.bg,
+                    lightcolor=p.brand, darkcolor=p.brand, thickness=6)
+    for name in ("Vertical.TScrollbar", "Horizontal.TScrollbar"):
+        style.configure(name, background=blend(p.bg, p.edge, .6), troughcolor=p.bg, arrowcolor=p.muted, bordercolor=p.bg,
+                        lightcolor=p.bg, darkcolor=p.bg, gripcount=0, relief="flat")
+        style.map(name, background=[("active", p.edge)])

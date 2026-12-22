@@ -1,3 +1,9 @@
+# Zmiany w 0.23.1-beta.1
+
+- Liczba sprawdzonych plików zgadza się z wynikami pod spodem i nie maleje po przerwaniu skanu. Pliki, których nie udało się sprawdzić, są liczone osobno.
+- Sejf haseł otwiera się nad innymi oknami, także w trakcie skanu. Jeśli nie wystartuje, program o tym informuje.
+- Sejf haseł ma wygląd reszty programu, z jasnym i ciemnym motywem oraz własną ikoną.
+
 # Zmiany w 0.23.0-beta.1
 
 ## Naprawione

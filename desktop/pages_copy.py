@@ -1599,22 +1599,22 @@ ClamAV 引擎建议谨慎处理。
 测试版。请保持您的杀毒软件开启。""",
 }
 # Added in 0.23.
-_MORE_KEYS = ("r_cut", "r_cut_text", "s_wait")
+_MORE_KEYS = ("r_cut", "r_cut_text", "s_wait", "vault_start_failed")
 _MORE = {
-    "pl": ("Skan przerwany", "Skan przerwano, zanim sprawdził je antywirus.", "Ostatnia próba aktualizacji była niedawno. Spróbuj ponownie o {when}."),
-    "en": ("Scan stopped", "The scan was stopped before an antivirus engine checked them.", "The last update attempt was a short while ago. Try again at {when}."),
-    "de": ("Scan abgebrochen", "Der Scan wurde abgebrochen, bevor ein Virenscanner sie prüfen konnte.", "Der letzte Aktualisierungsversuch ist noch nicht lange her. Versuchen Sie es um {when} erneut."),
-    "fr": ("Analyse interrompue", "L’analyse a été interrompue avant leur vérification par un antivirus.", "La dernière tentative de mise à jour est récente. Réessayez à {when}."),
-    "es": ("Análisis interrumpido", "El análisis se interrumpió antes de que un antivirus los revisara.", "El último intento de actualización fue hace poco. Vuelve a intentarlo a las {when}."),
-    "it": ("Scansione interrotta", "La scansione è stata interrotta prima del controllo antivirus.", "L’ultimo tentativo di aggiornamento è recente. Riprova alle {when}."),
-    "pt": ("Verificação interrompida", "A verificação foi interrompida antes que um antivírus os analisasse.", "A última tentativa de atualização foi há pouco. Tente novamente às {when}."),
-    "nl": ("Scan gestopt", "De scan is gestopt voordat een virusscanner ze kon controleren.", "De laatste updatepoging was kort geleden. Probeer het opnieuw om {when}."),
-    "cs": ("Kontrola přerušena", "Kontrola byla přerušena dřív, než je prověřil antivirus.", "Poslední pokus o aktualizaci proběhl nedávno. Zkuste to znovu v {when}."),
-    "sk": ("Kontrola prerušená", "Kontrola bola prerušená skôr, než ich preveril antivírus.", "Posledný pokus o aktualizáciu bol nedávno. Skúste to znova o {when}."),
-    "uk": ("Перевірку перервано", "Перевірку перервано, перш ніж файли перевірив антивірус.", "Остання спроба оновлення була нещодавно. Спробуйте ще раз о {when}."),
-    "ru": ("Проверка прервана", "Проверка прервана до того, как файлы проверил антивирус.", "Последняя попытка обновления была недавно. Повторите в {when}."),
-    "tr": ("Tarama durduruldu", "Tarama, dosyalar bir antivirüsle denetlenmeden durduruldu.", "Son güncelleme denemesi kısa süre önceydi. Yeniden deneme saati: {when}."),
-    "zh": ("扫描已停止", "扫描在杀毒引擎检查这些文件之前已停止。", "刚刚尝试过更新。请在 {when} 重试。"),
+    "pl": ("Skan przerwany", "Skan przerwano, zanim sprawdził je antywirus.", "Ostatnia próba aktualizacji była niedawno. Spróbuj ponownie o {when}.", "Nie udało się otworzyć sejfu haseł. Spróbuj ponownie."),
+    "en": ("Scan stopped", "The scan was stopped before an antivirus engine checked them.", "The last update attempt was a short while ago. Try again at {when}.", "The password vault could not be opened. Please try again."),
+    "de": ("Scan abgebrochen", "Der Scan wurde abgebrochen, bevor ein Virenscanner sie prüfen konnte.", "Der letzte Aktualisierungsversuch ist noch nicht lange her. Versuchen Sie es um {when} erneut.", "Der Passwort-Tresor konnte nicht geöffnet werden. Versuchen Sie es erneut."),
+    "fr": ("Analyse interrompue", "L’analyse a été interrompue avant leur vérification par un antivirus.", "La dernière tentative de mise à jour est récente. Réessayez à {when}.", "Impossible d’ouvrir le coffre de mots de passe. Réessayez."),
+    "es": ("Análisis interrumpido", "El análisis se interrumpió antes de que un antivirus los revisara.", "El último intento de actualización fue hace poco. Vuelve a intentarlo a las {when}.", "No se pudo abrir la caja fuerte de contraseñas. Vuelve a intentarlo."),
+    "it": ("Scansione interrotta", "La scansione è stata interrotta prima del controllo antivirus.", "L’ultimo tentativo di aggiornamento è recente. Riprova alle {when}.", "Impossibile aprire la cassaforte delle password. Riprova."),
+    "pt": ("Verificação interrompida", "A verificação foi interrompida antes que um antivírus os analisasse.", "A última tentativa de atualização foi há pouco. Tente novamente às {when}.", "Não foi possível abrir o cofre de senhas. Tente novamente."),
+    "nl": ("Scan gestopt", "De scan is gestopt voordat een virusscanner ze kon controleren.", "De laatste updatepoging was kort geleden. Probeer het opnieuw om {when}.", "De wachtwoordkluis kon niet worden geopend. Probeer het opnieuw."),
+    "cs": ("Kontrola přerušena", "Kontrola byla přerušena dřív, než je prověřil antivirus.", "Poslední pokus o aktualizaci proběhl nedávno. Zkuste to znovu v {when}.", "Trezor hesel se nepodařilo otevřít. Zkuste to znovu."),
+    "sk": ("Kontrola prerušená", "Kontrola bola prerušená skôr, než ich preveril antivírus.", "Posledný pokus o aktualizáciu bol nedávno. Skúste to znova o {when}.", "Trezor hesiel sa nepodarilo otvoriť. Skúste to znova."),
+    "uk": ("Перевірку перервано", "Перевірку перервано, перш ніж файли перевірив антивірус.", "Остання спроба оновлення була нещодавно. Спробуйте ще раз о {when}.", "Не вдалося відкрити сховище паролів. Спробуйте ще раз."),
+    "ru": ("Проверка прервана", "Проверка прервана до того, как файлы проверил антивирус.", "Последняя попытка обновления была недавно. Повторите в {when}.", "Не удалось открыть хранилище паролей. Попробуйте ещё раз."),
+    "tr": ("Tarama durduruldu", "Tarama, dosyalar bir antivirüsle denetlenmeden durduruldu.", "Son güncelleme denemesi kısa süre önceydi. Yeniden deneme saati: {when}.", "Parola kasası açılamadı. Lütfen yeniden deneyin."),
+    "zh": ("扫描已停止", "扫描在杀毒引擎检查这些文件之前已停止。", "刚刚尝试过更新。请在 {when} 重试。", "无法打开密码保险库。请重试。"),
 }
 KEYS += _MORE_KEYS
 PAGES = {}
