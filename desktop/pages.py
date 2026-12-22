@@ -15,12 +15,14 @@ from shared.quarantine import QuarantineError, eligible as can_quarantine
 from shared.scanner import VERSION
 from shared import windows_integration as windows
 from .appearance import (RoundedCard, ScrollPage, SidebarPages, blend, fill_wrap, palette)
+from .banner import BannerBar
 from .i18n import LANGUAGES
 from .safe_text import safe_text
 from .verdicts import check_text, engine_used, explanation, group, overview
 
 FONT = "Segoe UI"
 CARD_LIMIT = 15
+ASSETS = Path(__file__).resolve().parents[1] / "shared/assets"
 
 
 def when_text(stamp):
@@ -55,7 +57,7 @@ class Pages:
         page = ScrollPage(self.tabs)
         self.scroll_pages.append(page)
         self.tabs.add(page, icon, parent)
-        page.body.configure(padding=(28, 24, 28, 24))
+        page.body.configure(padding=(28, 8, 28, 24))
         return page
 
     def panel(self, parent, tone="line", padding=(22, 18), pady=(0, 14)):
@@ -84,11 +86,19 @@ class Pages:
             self.label(box, note, "CardMuted.TLabel", wrap=True).pack(fill="x", padx=(48, 0))
         return widget
 
+    def bar_image(self, name):
+        if name not in self.bar_images:
+            self.bar_images[name] = tk.PhotoImage(master=self.root, file=str(ASSETS / "bar" / (name + ".png")))
+        return self.bar_images[name]
+
     # ---- construction ----------------------------------------------------------
     def build(self):
         self.scroll_pages = []
         self.plain_texts = []
         self.lines = []
+        self.bar_images = {}
+        self.banner = BannerBar(self.root, self.banner_feed)
+        self.banner.pack(side="bottom", fill="x")
         outer = ttk.Frame(self.root)
         outer.pack(fill="both", expand=True)
         sidebar = ttk.Frame(outer, style="Sidebar.TFrame", width=212, padding=(12, 18, 12, 14))
@@ -112,17 +122,21 @@ class Pages:
         navigation.pack(fill="x")
         self.warning = self.label(footer, "b_note", "SideMuted.TLabel", wrap=True)
         self.warning.pack(fill="x", padx=6, pady=(0, 8))
-        quick = ttk.Frame(footer, style="Surface.TFrame")
-        quick.pack(fill="x")
-        self.toolbar_lang = ttk.Button(quick, style="Header.TButton", width=5, command=self.language_popup)
-        self.toolbar_lang.pack(side="left", padx=(0, 6))
-        self.toolbar_theme = ttk.Button(quick, style="Header.TButton", command=self.cycle_theme)
-        self.toolbar_theme.pack(side="left", fill="x", expand=True)
         ttk.Button(footer, text="pakersoft.com", style="Link.TButton",
                    command=lambda: webbrowser.open(CATALOG)).pack(fill="x", pady=(6, 0))
 
         main = ttk.Frame(outer)
         main.pack(side="left", fill="both", expand=True)
+        # The family bar: round 36 px buttons, 8 px from the top and 12 px from
+        # the right edge. From the right: settings, theme, language.
+        bar = ttk.Frame(main, height=48)
+        bar.pack(fill="x")
+        bar.pack_propagate(False)
+        self.toolbar_settings = ttk.Button(bar, style="Round.TButton", command=lambda: self.tabs.select(self.settings_tab))
+        self.toolbar_theme = ttk.Button(bar, style="Round.TButton", command=self.cycle_theme)
+        self.toolbar_lang = ttk.Button(bar, style="Round.TButton", command=self.language_popup)
+        for index, widget in enumerate((self.toolbar_settings, self.toolbar_theme, self.toolbar_lang)):
+            widget.pack(side="right", anchor="n", padx=(0, 6 if index else 12), pady=(8, 0))
         self.tabs = SidebarPages(main, navigation, self.art)
         self.tabs.pack(fill="both", expand=True)
         self.start_tab = self.page("start")
@@ -483,6 +497,8 @@ class Pages:
             style.configure(name, background=back, foreground=color, padding=pad, font=(FONT, size, weight), anchor="center")
             style.map(name, foreground=[("disabled", blend(p.muted, p.card, .25))], background=[])
         style.configure("Link.TButton", width=0)
+        style.configure("Round.TButton", background=p.bg, padding=0, width=0)
+        style.map("Round.TButton", background=[])
         for name, color, weight in (("Nav.TButton", p.ink, "normal"), ("NavActive.TButton", p.notice, "bold")):
             style.configure(name, background=p.card, foreground=color, padding=(4, 6), font=(FONT, 10, weight), anchor="w")
             style.map(name, foreground=[], background=[])
@@ -519,7 +535,10 @@ class Pages:
         for text in self.plain_texts:
             text.configure(bg=p.card, fg=p.ink, insertbackground=p.ink, selectbackground=p.warm, selectforeground=p.ink,
                            highlightbackground=blend(p.card, p.edge, .75), highlightcolor=p.brand)
-        self.toolbar_theme.configure(text=self.tr(self.theme))
+        shade = "-dark" if dark else "-light"
+        self.toolbar_theme.configure(image=self.bar_image(self.theme + shade))
+        self.toolbar_settings.configure(image=self.bar_image("settings" + shade))
+        self.banner.show(resolve_language(self.lang, self.system_language()), dark)
         self.update_overview()
 
     # ---- language --------------------------------------------------------------
@@ -539,7 +558,7 @@ class Pages:
             widget.configure(text=self.tr(names[key]))
         self.language.configure(values=[self.tr("system_language")] + list(LANGUAGES.values()))
         self.language.current((["auto"] + list(LANGUAGES)).index(self.lang))
-        self.toolbar_lang.configure(text=resolve_language(self.lang, self.system_language()).upper())
+        self.toolbar_lang.configure(image=self.bar_image("flag-" + resolve_language(self.lang, self.system_language())))
         self.theme_select.configure(values=[self.tr(k) for k in ("system", "light", "dark")])
         self.theme_select.current(("system", "light", "dark").index(self.theme))
         for key in ("state", "path", "size"):
@@ -597,12 +616,14 @@ class Pages:
         self.hero_note.configure(text=text)
         button = {"show": "s_show", "database": "s_getdb", "update": "s_update", "quick": "s_quick"}.get(action, "s_quick")
         busy = self.busy()
-        self.hero_button.configure(text=self.tr(button), state="normal" if action == "show" or not busy else "disabled")
+        blocked = self.scan_blocked()
+        ready = action == "show" or not (busy if action in ("database", "update") else blocked)
+        self.hero_button.configure(text=self.tr(button), state="normal" if ready else "disabled")
         second = action in ("database", "update", "show") and not self.running
         if second != bool(self.hero_second.winfo_manager()):
             self.hero_second.pack(fill="x", pady=(6, 0)) if second else self.hero_second.pack_forget()
         for widget in (*self.scan_buttons, self.hero_second, self.again):
-            widget.configure(state="disabled" if busy else "normal")
+            widget.configure(state="disabled" if blocked else "normal")
         self.update_rows(database, busy)
         self.update_scan(p, pending)
 
@@ -682,7 +703,7 @@ class Pages:
     def render_findings(self):
         waiting = self.attention()
         order = sorted(waiting, key=lambda i: {"detected": 0, "review": 1}.get(self.results[i].state, 2))[:CARD_LIMIT]
-        key = (tuple(order), len(waiting) > CARD_LIMIT, self.busy(), self.lang)
+        key = (tuple(order), len(waiting) > CARD_LIMIT, self.scan_blocked(), self.lang)
         if key == self._findings_key:
             return
         self._findings_key = key
@@ -700,7 +721,7 @@ class Pages:
             fill_wrap(ttk.Label(card, text=safe_text(path.parent), style="CardMuted.TLabel", justify="left")).pack(fill="x", pady=(2, 0))
             fill_wrap(ttk.Label(card, text=explanation(self.tr, result), style="Card.TLabel", justify="left")).pack(fill="x", pady=(8, 10))
             line = self.row(card)
-            state = "disabled" if self.busy() else "normal"
+            state = "disabled" if self.scan_blocked() else "normal"
             if can_quarantine(result):
                 ttk.Button(line, text=self.tr("r_quar"), style="Accent.TButton" if bad else "TButton", state=state,
                            command=lambda i=index: self.move_to_quarantine(i)).pack(side="left", padx=(0, 8))
@@ -783,7 +804,7 @@ class Pages:
         messagebox.showwarning(self.tr("n_quar"), self.tr(key), parent=self.root)
 
     def move_to_quarantine(self, index):
-        if self.busy():
+        if self.scan_blocked():
             return
         result = self.results[index]
         self.root.configure(cursor="watch")

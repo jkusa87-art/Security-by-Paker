@@ -1,4 +1,4 @@
-# Prywatność / Privacy — 0.21.0-beta.1
+# Prywatność / Privacy — 0.22.0-beta.1
 
 ## Windows i Linux: stan od 0.21
 - Pliki, wiadomości, linki i polecenia są analizowane lokalnie. Program ich nie wysyła. Brak telemetrii i konta.
@@ -7,8 +7,9 @@
 - Pilnowanie schowka jest domyślnie wyłączone. Po włączeniu tekst schowka jest sprawdzany w pamięci przy otwartym programie; nie jest zapisywany ani wysyłany.
 - Lista autostartu jest tylko odczytywana. Wpis „Skanuj” w menu Windows powstaje dopiero po włączeniu i dotyczy bieżącego użytkownika.
 - ClamAV, jego baza i lista CERT Polska pobierają się po zgodzie, którą można cofnąć. Dostawcy widzą adres IP i metadane żądania.
+- Pasek na dole pokazuje inne programy Paker. Lista jest wbudowana. Świeżą listę i nowe obrazki program pobiera z pakersoft.com raz na uruchomienie i tylko po tej samej zgodzie na pobieranie. Kliknięcia nie są liczone.
 
-**EN:** All analysis is local; nothing you check is uploaded by the app. The optional Microsoft Defender pass runs the scanner built into Windows, which follows your own Windows cloud-protection settings. Stored locally: settings, scan history (counts only), hashes of files marked as known, and quarantined files with their original path. Clipboard checking is off by default and never saved or sent. Downloads need revocable consent.
+**EN:** All analysis is local; nothing you check is uploaded by the app. The optional Microsoft Defender pass runs the scanner built into Windows, which follows your own Windows cloud-protection settings. Stored locally: settings, scan history (counts only), hashes of files marked as known, and quarantined files with their original path. Clipboard checking is off by default and never saved or sent. Downloads need revocable consent. The bottom bar shows other Paker programs from a built-in list; with that same consent it is refreshed from pakersoft.com once per start. Clicks are not counted.
 
 ## Wcześniejszy opis / earlier description (0.20.0-beta.1)
 Program analizuje wyłącznie pliki wskazane w systemowym selektorze lub ścieżki

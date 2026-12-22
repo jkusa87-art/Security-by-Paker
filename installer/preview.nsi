@@ -6,7 +6,7 @@ ManifestDPIAware true
 !include "FileFunc.nsh"
 !include "LogicLib.nsh"
 !include "nsDialogs.nsh"
-!define VERSION "0.21.0-beta.1"
+!define VERSION "0.22.0-beta.1"
 !ifdef PAKER_RELEASE_CANDIDATE
   ; Production identity for isolated CI validation only. Output is UNSIGNED.
   !define KEY "Software\Microsoft\Windows\CurrentVersion\Uninstall\PakerSecurity"
@@ -16,7 +16,7 @@ ManifestDPIAware true
   !define MARKER_FILE "paker-security-release.id"
   !define MARKER_VALUE "PAKER-SECURITY-NSIS-RELEASE-1"
   !define FILE_DESCRIPTION "AI Security by Paker beta release candidate setup"
-  OutFile "..\release-candidate\AI-Security-by-Paker-0.21.0-beta.1-Windows-x64-UNSIGNED-release-candidate.exe"
+  OutFile "..\release-candidate\AI-Security-by-Paker-0.22.0-beta.1-Windows-x64-UNSIGNED-release-candidate.exe"
   InstallDir "$LOCALAPPDATA\Programs\AI Security by Paker"
 !else
   !define KEY "Software\Microsoft\Windows\CurrentVersion\Uninstall\PakerSecurityPreviewNSIS"
@@ -26,7 +26,7 @@ ManifestDPIAware true
   !define MARKER_FILE "paker-security-preview.id"
   !define MARKER_VALUE "PAKER-SECURITY-NSIS-PREVIEW-1"
   !define FILE_DESCRIPTION "AI Security by Paker unsigned test setup"
-  OutFile "..\release-preview\AI-Security-by-Paker-0.21.0-beta.1-Windows-x64-UNSIGNED-test-setup.exe"
+  OutFile "..\release-preview\AI-Security-by-Paker-0.22.0-beta.1-Windows-x64-UNSIGNED-test-setup.exe"
   InstallDir "$LOCALAPPDATA\Programs\AI Security by Paker NSIS Preview"
 !endif
 Name "${CHANNEL_NAME}"
@@ -34,7 +34,7 @@ InstallDirRegKey HKCU "${KEY}" "InstallLocation"
 RequestExecutionLevel user
 SetCompressor /SOLID lzma
 BrandingText "PakerSoft.com | ${VERSION}"
-VIProductVersion "0.21.0.1"
+VIProductVersion "0.22.0.1"
 VIAddVersionKey "ProductName" "${CHANNEL_NAME}"
 VIAddVersionKey "CompanyName" "PakerSoft"
 VIAddVersionKey "FileDescription" "${FILE_DESCRIPTION}"
@@ -43,10 +43,48 @@ VIAddVersionKey "FileVersion" "${VERSION}"
 VIAddVersionKey "ProductVersion" "${VERSION}"
 !define MUI_ICON "..\shared\assets\security.ico"
 !define MUI_UNICON "..\shared\assets\security.ico"
+!define MUI_WELCOMEFINISHPAGE_BITMAP "art\welcome-1.bmp"
+!define MUI_UNWELCOMEFINISHPAGE_BITMAP "art\welcome-1.bmp"
 !define MUI_ABORTWARNING
 !define MUI_WELCOMEPAGE_TITLE "$(T_APP)"
 !define MUI_WELCOMEPAGE_TEXT "$(T_WARNING)"
+!define MUI_PAGE_CUSTOMFUNCTION_SHOW WelcomeAnimShow
+!define MUI_PAGE_CUSTOMFUNCTION_LEAVE WelcomeAnimLeave
 !insertmacro MUI_PAGE_WELCOME
+
+; Animated program icon: the five approved frames, forth and back.
+Var AnimIdx
+Var AnimImg
+Function WelcomeAnimShow
+  InitPluginsDir
+  File "/oname=$PLUGINSDIR\wa1.bmp" "art\welcome-1.bmp"
+  File "/oname=$PLUGINSDIR\wa2.bmp" "art\welcome-2.bmp"
+  File "/oname=$PLUGINSDIR\wa3.bmp" "art\welcome-3.bmp"
+  File "/oname=$PLUGINSDIR\wa4.bmp" "art\welcome-4.bmp"
+  File "/oname=$PLUGINSDIR\wa5.bmp" "art\welcome-5.bmp"
+  StrCpy $AnimIdx 0
+  StrCpy $AnimImg ""
+  ${NSD_CreateTimer} WelcomeAnimTick 250
+FunctionEnd
+Function WelcomeAnimTick
+  Push $0
+  IntOp $AnimIdx $AnimIdx + 1
+  ${If} $AnimIdx >= 8
+    StrCpy $AnimIdx 0
+  ${EndIf}
+  IntOp $0 $AnimIdx + 1
+  ${If} $AnimIdx > 4
+    IntOp $0 9 - $AnimIdx
+  ${EndIf}
+  ${If} $AnimImg != ""
+    ${NSD_FreeImage} $AnimImg
+  ${EndIf}
+  ${NSD_SetStretchedImage} $mui.WelcomePage.Image "$PLUGINSDIR\wa$0.bmp" $AnimImg
+  Pop $0
+FunctionEnd
+Function WelcomeAnimLeave
+  ${NSD_KillTimer} WelcomeAnimTick
+FunctionEnd
 Page custom LangPageShow LangPageLeave
 !insertmacro MUI_PAGE_LICENSE "..\LICENSE.txt"
 !insertmacro MUI_PAGE_DIRECTORY
@@ -174,7 +212,7 @@ Section "Application"
     !insertmacro ClearPreviewShortcuts
     CreateShortCut "${GROUP}\$(T_APP).lnk" "$INSTDIR\AI-Security-by-Paker.exe"
     WriteRegStr HKCU "${KEY}" "DisplayName" "$(T_APP)${DISPLAY_SUFFIX}"
-    WriteRegStr HKCU "${KEY}" "Publisher" "Paker"
+    WriteRegStr HKCU "${KEY}" "Publisher" "pakersoft.com"
     WriteRegStr HKCU "${KEY}" "DisplayVersion" "${VERSION}"
     WriteRegStr HKCU "${KEY}" "DisplayIcon" '"$INSTDIR\AI-Security-by-Paker.exe",0'
     WriteRegStr HKCU "${KEY}" "InstallLocation" "$INSTDIR"

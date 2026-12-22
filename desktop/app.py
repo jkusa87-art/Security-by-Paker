@@ -2,7 +2,6 @@
 from __future__ import annotations
 import json
 from dataclasses import replace
-import locale
 import os
 from pathlib import Path
 import queue
@@ -11,6 +10,7 @@ import time
 import subprocess
 import webbrowser
 from shared.brand import feedback_url,resolve_language
+from shared.system_language import system_language as os_language
 import tkinter as tk
 from tkinter import ttk, filedialog, messagebox, simpledialog
 from shared.worker_launch import vault_command,child_environment
@@ -34,8 +34,9 @@ from .process_window import ProcessWindow
 from .safe_text import safe_text
 from .evidence_text import evidence_text
 from .scan_status import scan_status_text
-from .appearance import ControlArt, primary_work_area, fitted_window
+from .appearance import ControlArt, palette, primary_work_area, fitted_window
 from .pages import Pages
+from .banner import Feed
 from .session_store import History, KnownFiles
 from .ui_copy import UI_STRINGS
 from shared.clam_database import database_status
@@ -67,7 +68,7 @@ def preferences():
 
 
 def system_language():
-    return (locale.getlocale()[0] or "en").split("_")[0]
+    return os_language()
 
 
 
@@ -77,6 +78,7 @@ class App(Pages):
     defender_tool = None
     antivirus = None
     last_paths = ()
+    update_yielded = False
     last_kind = "ui_files"
 
     @staticmethod
@@ -86,6 +88,11 @@ class App(Pages):
     def busy(self):
         return (self.closing or self.running or self.monitor_window is not None or self.isolation_busy or self.yara_busy or
                 self.feed_busy or self.clam_update_stop is not None or self.clam_connecting)
+
+    def scan_blocked(self):
+        """Preparing the ClamAV database never blocks a scan: the other engines work."""
+        return (self.closing or self.running or self.monitor_window is not None or self.isolation_busy or self.yara_busy or
+                self.feed_busy or self.clam_connecting)
 
     def store(self):
         try:
@@ -168,6 +175,8 @@ class App(Pages):
         self._clip_number = None
         self._last_dark = None
         self._last_status_tick = 0.0
+        self.banner_feed = Feed(settings_path().parent)
+        self.banner_stop = threading.Event()
         self.build()
         self.refresh()
         self.root.after(100, self.poll)
@@ -176,10 +185,21 @@ class App(Pages):
         self.root.after(30000,self.clam_update_tick)
         self.root.after(2000,self.clipboard_tick)
         if self.automatic_setup:self.root.after_idle(self.initial_protection)
+        self.root.after(3000,self.banner_tick)
 
     def tr(self, key):
         lang = resolve_language(self.lang,system_language())
         return STRINGS.get(lang, STRINGS["en"]).get(key, UI_STRINGS[lang].get(key, STRINGS["en"].get(key, key)))
+
+    def banner_tick(self):
+        """Refresh the banner list once per start, only with download consent."""
+        if self.closing:return
+        if self.auto_options.network is not True:
+            self.root.after(30000,self.banner_tick)
+            return
+        def worker():
+            if self.banner_feed.refresh(self.banner_stop):self.pending.put(("banner",None))
+        threading.Thread(target=worker,daemon=True).start()
 
     def cycle_theme(self):
         options=("system","light","dark")
@@ -189,15 +209,18 @@ class App(Pages):
         self.apply_theme()
 
     def language_popup(self):
-        if str(self.language.cget("state"))=="disabled":return
-        menu=tk.Menu(self.root,tearoff=False)
+        p=palette(self.dark())
+        menu=tk.Menu(self.root,tearoff=False,bg=p.card,fg=p.ink,activebackground=p.warm,activeforeground=p.ink,
+                     selectcolor=p.brand,bd=1,relief="solid",font=("Segoe UI",10))
+        chosen=tk.StringVar(master=self.root,value=self.lang)
+        self._language_menu=(menu,chosen)
         def select(code):
             self.lang=code
             self.store()
             self.refresh()
-        menu.add_command(label=self.tr("system_language"),command=lambda:select("auto"))
-        for code,label in LANGUAGES.items():
-            menu.add_command(label=label,command=lambda c=code:select(c))
+        for code,label in (("auto",self.tr("system_language")),*LANGUAGES.items()):
+            menu.add_radiobutton(label="  "+label,image=self.bar_image("menu-"+code),compound="left",variable=chosen,value=code,
+                                 command=lambda c=code:select(c))
         try:menu.tk_popup(self.toolbar_lang.winfo_rootx(),self.toolbar_lang.winfo_rooty()+36)
         finally:menu.grab_release()
 
@@ -289,7 +312,7 @@ class App(Pages):
         self.widgets["isolation_create"].configure(state="normal" if not busy and eligible(self.selected_result()) else "disabled")
         self.widgets["isolation_recover"].configure(state="disabled" if busy else "normal")
         self.widgets["isolation_verify"].configure(state="disabled" if busy else "normal")
-        self.language.configure(state="disabled" if self.monitor_window is not None or self.isolation_busy or self.yara_busy or self.feed_busy or self.clam_update_stop is not None or self.clam_connecting else "readonly")
+        self.language.configure(state="disabled" if self.closing else "readonly")
         self.widgets["cancel"].configure(state="normal" if self.running else "disabled")
         self.widgets["export"].configure(state="normal" if self.results and not self.running else "disabled")
 
@@ -371,7 +394,13 @@ class App(Pages):
             self.start([p], kind="ui_folder")
 
     def start(self, paths, *, process_image=None, kind="ui_files"):
-        if self.closing or self.running or self.monitor_window is not None or self.isolation_busy or self.yara_busy or self.feed_busy or self.clam_update_stop is not None or self.clam_connecting: return False
+        if self.scan_blocked(): return False
+        if self.clam is not None and self.clam_update_stop is not None:
+            # A scan matters more than refreshing signatures that are already here.
+            self.clam_update_stop.set()
+            self.update_yielded=True
+            self.root.after(200,lambda:self.closing or self.start(paths,process_image=process_image,kind=kind))
+            return True
         ai_model = None
         if self.ai_enabled.get():
             try:
@@ -475,9 +504,16 @@ class App(Pages):
                 self.yara=value
                 self.starter_yara_failed=value is None
                 if not self.closing:self.begin_auto_setup()
+            elif kind == "clam_ready":
+                # Local engine and signatures work at once; the refresh continues.
+                if not self.closing and self.clam_update_stop is not None and not self.clam_update_stop.is_set():
+                    self.clam=value
+                    self.clam_update_state="running"
+            elif kind == "banner":
+                self.banner.reload()
             elif kind == "managed_clam":
                 engine,value=value
-                if not self.closing and self.clam_update_stop is not None and not self.clam_update_stop.is_set():
+                if engine is not None and not self.closing and self.clam_update_stop is not None and not self.clam_update_stop.is_set():
                     self.clam=engine
                 self.clam_auto.set(self.clam is not None and self.auto_options.network is True and self.auto_options.clam_refresh)
                 # Reuse the normal updater result/cooldown path.
@@ -510,6 +546,9 @@ class App(Pages):
                 delay=0 if self.clam_update_state=="off" else MANUAL_INTERVAL if self.clam_update_state in ("updated","current") else FAILURE_INTERVAL
                 self.clam_manual_after=now+delay
                 self.clam_auto_after=now+(max(AUTO_INTERVAL,delay) if delay else 0)
+                if self.update_yielded:
+                    self.update_yielded=False
+                    self.clam_auto_after=now+600
             elif kind == "feed_updated":
                 self.feed_busy=False
                 self.feed_network_stop=None
@@ -772,7 +811,7 @@ class App(Pages):
         refresh=self.auto_options.clam_refresh
         self.update_status()
         def worker():
-            self.pending.put(("managed_clam",provision_clam(network,refresh,stop)))
+            self.pending.put(("managed_clam",provision_clam(network,refresh,stop,ready=lambda engine:self.pending.put(("clam_ready",engine)))))
         threading.Thread(target=worker,daemon=False).start()
 
     def toggle_auto_setup(self):
@@ -948,6 +987,7 @@ class App(Pages):
         # an independent vault process (it may contain unsaved entries).
         if self.closing:return
         self.closing=True
+        if getattr(self,"banner_stop",None) is not None:self.banner_stop.set()
         self.root.title(self.tr("app_name")+f" · {VERSION} · "+self.tr("ui_closing"))
         self.cert.disable()
         self._finish_close()
