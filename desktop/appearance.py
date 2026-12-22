@@ -406,9 +406,11 @@ class ScrollPage(ttk.Frame):
         needed=need>height+1
         if needed!=self.needed:
             self.needed=needed
-            if needed:self.bar.pack(side="right",fill="y",padx=(6,0),before=self.canvas)
+            # Over the page's right margin: showing the bar must not change the
+            # width, or text could wrap, fit again and flicker without end.
+            if needed:self.bar.place(relx=1,rely=0,relheight=1,anchor="ne")
             else:
-                self.bar.pack_forget()
+                self.bar.place_forget()
                 self.canvas.yview_moveto(0)
 
     def _moved(self,first,last):

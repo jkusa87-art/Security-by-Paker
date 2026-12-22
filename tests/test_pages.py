@@ -89,6 +89,9 @@ class WindowTests(unittest.TestCase):
         except tk.TclError:
             self.skipTest("no display")
         from desktop.app import App
+        import faulthandler
+        faulthandler.dump_traceback_later(90, exit=True)
+        self.addCleanup(faulthandler.cancel_dump_traceback_later)
         errors = []
         root.report_callback_exception = lambda kind, value, trace: errors.append(value)
         with tempfile.TemporaryDirectory() as tmp, patch.dict(os.environ, {"APPDATA": tmp, "LOCALAPPDATA": tmp, "XDG_DATA_HOME": tmp}), \
