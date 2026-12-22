@@ -392,7 +392,9 @@ class ScrollPage(ttk.Frame):
         self.canvas.pack(side="left",fill="both",expand=True)
         self.canvas.configure(yscrollcommand=self._moved)
         self.body=ttk.Frame(self.canvas)
-        self.window=self.canvas.create_window(0,0,anchor="nw",window=self.body)
+        # A fixed width from the start: a page that was never shown would
+        # otherwise follow its own text, which wraps to the page, endlessly.
+        self.window=self.canvas.create_window(0,0,anchor="nw",window=self.body,width=700)
         self.canvas.bind("<Configure>",self._resize)
         self.body.bind("<Configure>",self._resize)
         self.needed=False
