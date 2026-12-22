@@ -1,7 +1,7 @@
 # Zmiany w 0.21.0-beta.1 (Windows i Linux)
 
 ## Szybsze skanowanie
-Silnik ClamAV (`clamd`) startuje raz na cały skan i dostaje treść plików przez lokalne gniazdo. Wcześniej baza wczytywała się od nowa dla każdego pliku. Pomiar na syntetycznej bazie 3 mln sygnatur: ok. 5,1 s na plik wcześniej, ok. 6 s startu i 0,35 ms na mały plik teraz. Gdy `clamd` nie wystartuje, działa dawny, wolniejszy tryb.
+Silnik ClamAV (`clamd`) startuje raz na cały skan i dostaje treść plików przez lokalne gniazdo. Wcześniej baza wczytywała się od nowa dla każdego pliku. Pomiar na syntetycznej bazie 3 mln sygnatur: ok. 5,1 s na plik wcześniej, ok. 6 s startu i 0,35 ms na mały plik teraz. Na Windows Server 2022 z prawdziwą bazą (22.12.2026): pobranie silnika i baz 21 s, skan 142 plików 14 s, w tym ok. 11 s startu silnika. Gdy `clamd` nie wystartuje, działa dawny, wolniejszy tryb.
 Demon nasłuchuje wyłącznie na 127.0.0.1 i kończy się razem ze skanem.
 
 ## Kwarantanna
