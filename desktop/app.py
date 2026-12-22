@@ -852,14 +852,10 @@ class App(Pages):
             return
         self.clam_connecting=True
         self.update_status()
-        lang=system_language() if self.lang=="auto" else self.lang
-        pl=lang=="pl"
         try:
-            warning=("Wybierz wyłącznie oficjalnie zainstalowany ClamAV. Silnik i opcjonalny FreshClam działają z Twoimi uprawnieniami."
-                     if pl else "Choose only an officially installed ClamAV. The engine and optional FreshClam run with your permissions.")
-            if not messagebox.askyesno(self.tr("engine"),warning,parent=self.root):
+            if not messagebox.askyesno(self.tr("engine"),self.tr("clam_connect_warning"),parent=self.root):
                 return
-            path=filedialog.askopenfilename(parent=self.root,title="Wybierz zaufany clamscan" if pl else "Select trusted clamscan")
+            path=filedialog.askopenfilename(parent=self.root,title=self.tr("clam_select_scanner"))
             if not path:
                 return
             try:
@@ -871,7 +867,7 @@ class App(Pages):
                     # Explicit user choice creates only the app-owned cache; no network.
                     database=str(managed_database(create=True))
                 else:
-                    database=filedialog.askdirectory(parent=self.root,title="Wybierz katalog bazy sygnatur ClamAV" if pl else "Select ClamAV signature database directory",mustexist=True)
+                    database=filedialog.askdirectory(parent=self.root,title=self.tr("clam_select_database"),mustexist=True)
                     if not database:return
                 self.clam=ClamAV(Path(path),database=database)
                 self.auto_options.managed_clam=False
@@ -881,7 +877,7 @@ class App(Pages):
                 self.clam_update_exit=None
                 self.clam_update_diagnostic=None
             except (OSError,ValueError,SkipFile) as exc:
-                messagebox.showerror(self.tr("app_name"),("Nie można podłączyć silnika: " if pl else "Cannot connect engine: ")+safe_text(exc),parent=self.root)
+                messagebox.showerror(self.tr("app_name"),self.tr("clam_connect_error")+" "+safe_text(exc),parent=self.root)
         finally:
             self.clam_connecting=False
             self.update_status()
