@@ -1,0 +1,43 @@
+name: Prepare tested release files
+# Pushing branch wydaj-vX on a commit that already passed check.yml collects the
+# installer tested there. Nothing is rebuilt. The files go to branch gotowe-vX.
+on:
+  push:
+    branches: ['wydaj-v*']
+permissions:
+  contents: write
+  actions: read
+jobs:
+  collect:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+      - name: Collect the installer tested for this exact commit
+        shell: bash
+        run: |
+          set -euo pipefail
+          version="${GITHUB_REF_NAME#wydaj-v}"
+          [[ "$version" =~ ^[0-9]+\.[0-9]+\.[0-9]+(-[a-z]+\.[0-9]+)?$ ]]
+          grep -Fx "VERSION = \"$version\"" shared/scanner.py
+          run=$(gh api "repos/$GITHUB_REPOSITORY/actions/workflows/check.yml/runs?head_sha=$GITHUB_SHA&status=success" --jq '.workflow_runs[0].id // empty')
+          test -n "$run" || { echo "::error::No successful check for $GITHUB_SHA"; exit 1; }
+          gh run download "$run" --repo "$GITHUB_REPOSITORY" --name windows-installer --dir "$RUNNER_TEMP/tested"
+          cd "$RUNNER_TEMP/tested/release-candidate"
+          sha256sum --check --strict SHA256SUMS.txt
+          name="AI-Security-by-Paker-$version"
+          out="$RUNNER_TEMP/out"; mkdir "$out"
+          cp "$name-Windows-x64-UNSIGNED-release-candidate.exe" "$out/$name-Windows-x64.exe"
+          cp -r "$(dirname "$(find "$RUNNER_TEMP/tested" -name 'Wynik.png')")" "$out/ekrany"
+          git -C "$GITHUB_WORKSPACE" archive --format=zip --prefix="$name/" -o "$out/$name-source.zip" "$GITHUB_SHA"
+          cd "$out"
+          zip -9 -X "$name-Windows-x64.zip" "$name-Windows-x64.exe"
+          sha256sum "$name-Windows-x64.exe" "$name-Windows-x64.zip" "$name-source.zip" > "SHA256SUMS-$version.txt"
+          stat -c '%s %n' * > rozmiary.txt
+          rm "$name-Windows-x64.exe"
+          git init -q -b "gotowe-v$version"
+          git add -A
+          git -c user.name=PakerSoft.com -c user.email=noreply@pakersoft.com commit -q -m "Pliki wydania $version z commitu $GITHUB_SHA"
+          git push "https://x-access-token:$GH_TOKEN@github.com/$GITHUB_REPOSITORY.git" "HEAD:refs/heads/gotowe-v$version"

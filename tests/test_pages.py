@@ -8,7 +8,7 @@ from unittest.mock import patch
 from desktop.i18n import LANGUAGES, STRINGS
 from desktop.pages_copy import KEYS, PAGES
 from desktop.session_store import History, KnownFiles
-from desktop.verdicts import as_url, check_text, group, overview
+from desktop.verdicts import as_url, check_text, group, overview, unverified_reason
 from shared.cert_feed import inspect_message_with_cert, inspect_with_cert
 from shared.scanner import Evidence, Result
 
@@ -35,6 +35,15 @@ class VerdictTests(unittest.TestCase):
         self.assertEqual(overview(defender=True, last=True)[2], "s_clean")
         self.assertEqual(overview(defender=True, last=True, pending=1)[0], "review")
         self.assertEqual(overview(defender=True, pending=1, danger=True)[0], "danger")
+
+    def test_reason_for_unverified_files_is_true(self):
+        old, none, off = (result("incomplete", ("ClamAV", "incomplete", "clam_db_stale")),
+                          result("incomplete", ("ClamAV", "incomplete", "clam_db_missing")),
+                          result("unknown", ("ClamAV", "unknown", "engine_disabled")))
+        self.assertEqual(unverified_reason([old, off]), "s_old")
+        self.assertEqual(unverified_reason([none]), "r_ok_weak")
+        self.assertEqual(unverified_reason([off]), "r_ok_weak")
+        self.assertEqual(unverified_reason([old], interrupted=True), "r_cut_text")
 
     def test_links(self):
         self.assertEqual(as_url("example.org/a"), "https://example.org/a")
@@ -136,6 +145,16 @@ class WindowTests(unittest.TestCase):
             self.assertEqual([(r.state, Path(r.path).name) for r in flagged], [("detected", "faktura.pdf.exe")])
             self.assertEqual({r.state for r in app.results if r not in flagged}, {"no_detections"})
             app.defender_tool = None
+            # Interrupted scan: say so, and do not count the unfinished file as a failure.
+            app.results = [result("unknown", ("ClamAV", "unknown", "engine_disabled")),
+                           result("cancelled", ("Paker", "cancelled", "cancelled"))]
+            app.lang, app.phase, app.resolved = "pl", "cancelled", set()
+            app.refresh()
+            self.assertEqual(app.scan_title.cget("text"), "Skan przerwany")
+            self.assertEqual(app.scan_note.cget("text"), "Sprawdzone pliki: 1")
+            self.assertEqual(app.group_rows["ok"][2].cget("text"), PAGES["pl"]["r_cut_text"])
+            self.assertFalse(app.group_rows["unchecked"][0].winfo_manager())
+            app.phase = "finished"
             for lang in LANGUAGES:
                 app.lang = lang
                 app.refresh()

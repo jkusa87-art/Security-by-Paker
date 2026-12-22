@@ -41,7 +41,7 @@ from .session_store import History, KnownFiles
 from .ui_copy import UI_STRINGS
 from shared.clam_database import database_status
 from shared.clam_worker import managed_database
-from shared.clam_update import update_database, UpdateResult, MANUAL_INTERVAL, AUTO_INTERVAL, FAILURE_INTERVAL
+from shared.clam_update import update_database, UpdateResult, AUTO_INTERVAL, retry_delay
 from datetime import datetime, timezone
 from shared.yara_adapter import YaraEngine,YaraError
 from shared.feeds import FeedStore, default_store_path
@@ -79,6 +79,7 @@ class App(Pages):
     antivirus = None
     last_paths = ()
     update_yielded = False
+    update_asked = False
     last_kind = "ui_files"
 
     @staticmethod
@@ -395,7 +396,10 @@ class App(Pages):
 
     def start(self, paths, *, process_image=None, kind="ui_files"):
         if self.scan_blocked(): return False
-        if self.clam is not None and self.clam_update_stop is not None:
+        # An engine without signatures cannot check anything: leave its download alone.
+        clam = self.clam
+        if clam is not None and clam.last_database_status.state=="missing":clam=None
+        if clam is not None and self.clam_update_stop is not None:
             # A scan matters more than refreshing signatures that are already here.
             self.clam_update_stop.set()
             self.update_yielded=True
@@ -430,11 +434,11 @@ class App(Pages):
             seen={}
             try:
                 if process_image is not None:
-                    r=scan_observed_image(process_image,hashes=self.hashes,clam=self.clam,stop=self.stop,
+                    r=scan_observed_image(process_image,hashes=self.hashes,clam=clam,stop=self.stop,
                                           ai_model=ai_model,yara=self.yara,signed_feed=feed)
                     self.pending.put(("result",r))
                 else:
-                    for r in scan_paths(paths,self.hashes,self.clam,self.stop,ai_model=ai_model,yara=self.yara,signed_feed=feed):
+                    for r in scan_paths(paths,self.hashes,clam,self.stop,ai_model=ai_model,yara=self.yara,signed_feed=feed):
                         seen[os.path.normcase(r.path)]=(len(seen),r)
                         self.pending.put(("result",r))
                     if defender is not None and not self.stop.is_set():
@@ -543,12 +547,14 @@ class App(Pages):
                 if self.clam is not None:
                     self.clam.last_database_status=database_status(self.clam.database)
                 now=time.monotonic()
-                delay=0 if self.clam_update_state=="off" else MANUAL_INTERVAL if self.clam_update_state in ("updated","current") else FAILURE_INTERVAL
+                done=self.clam_update_state in ("updated","current")
+                delay=retry_delay(self.clam_update_state)
                 self.clam_manual_after=now+delay
-                self.clam_auto_after=now+(max(AUTO_INTERVAL,delay) if delay else 0)
-                if self.update_yielded:
-                    self.update_yielded=False
-                    self.clam_auto_after=now+600
+                self.clam_auto_after=now+(max(AUTO_INTERVAL,delay) if done else delay)
+                self.update_yielded=False
+                asked,self.update_asked=self.update_asked,False
+                if asked and not done and self.clam_update_state!="cancelled" and not self.closing:
+                    messagebox.showwarning(self.tr("s_db"),self.tr("clam_update_"+self.clam_update_state),parent=self.root)
             elif kind == "feed_updated":
                 self.feed_busy=False
                 self.feed_network_stop=None
@@ -902,15 +908,26 @@ class App(Pages):
         self.update_status()
 
     def request_clam_update(self):
-        if not self.clam_idle() or not self.clam or os.name!="nt" or time.monotonic()<self.clam_manual_after:
+        if not self.clam_idle() or not self.clam or os.name!="nt":
             return
-        self.clam_connecting=True
-        self.update_status()
-        try:
-            consent=messagebox.askyesno(self.tr("clam_update"),self.tr("clam_update_consent"),parent=self.root)
-        finally:
-            self.clam_connecting=False
-        if consent:self.begin_clam_update()
+        wait=self.clam_manual_after-time.monotonic()
+        if wait>0:
+            # Never ignore the click silently.
+            when=datetime.fromtimestamp(time.time()+wait+60).strftime("%H:%M")
+            messagebox.showinfo(self.tr("s_db"),self.tr("s_wait").format(when=when),parent=self.root)
+            return
+        # Downloads for Paker's own engine were already accepted once.
+        consent=self.auto_options.network is True and self.auto_options.managed_clam
+        if not consent:
+            self.clam_connecting=True
+            self.update_status()
+            try:
+                consent=messagebox.askyesno(self.tr("clam_update"),self.tr("clam_update_consent"),parent=self.root)
+            finally:
+                self.clam_connecting=False
+        if consent:
+            self.update_asked=True
+            self.begin_clam_update()
         self.update_status()
 
     def toggle_clam_auto(self):

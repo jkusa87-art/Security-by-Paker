@@ -1598,9 +1598,28 @@ ClamAV 引擎建议谨慎处理。
 返回
 测试版。请保持您的杀毒软件开启。""",
 }
+# Added in 0.23.
+_MORE_KEYS = ("r_cut", "r_cut_text", "s_wait")
+_MORE = {
+    "pl": ("Skan przerwany", "Skan przerwano, zanim sprawdził je antywirus.", "Ostatnia próba aktualizacji była niedawno. Spróbuj ponownie o {when}."),
+    "en": ("Scan stopped", "The scan was stopped before an antivirus engine checked them.", "The last update attempt was a short while ago. Try again at {when}."),
+    "de": ("Scan abgebrochen", "Der Scan wurde abgebrochen, bevor ein Virenscanner sie prüfen konnte.", "Der letzte Aktualisierungsversuch ist noch nicht lange her. Versuchen Sie es um {when} erneut."),
+    "fr": ("Analyse interrompue", "L’analyse a été interrompue avant leur vérification par un antivirus.", "La dernière tentative de mise à jour est récente. Réessayez à {when}."),
+    "es": ("Análisis interrumpido", "El análisis se interrumpió antes de que un antivirus los revisara.", "El último intento de actualización fue hace poco. Vuelve a intentarlo a las {when}."),
+    "it": ("Scansione interrotta", "La scansione è stata interrotta prima del controllo antivirus.", "L’ultimo tentativo di aggiornamento è recente. Riprova alle {when}."),
+    "pt": ("Verificação interrompida", "A verificação foi interrompida antes que um antivírus os analisasse.", "A última tentativa de atualização foi há pouco. Tente novamente às {when}."),
+    "nl": ("Scan gestopt", "De scan is gestopt voordat een virusscanner ze kon controleren.", "De laatste updatepoging was kort geleden. Probeer het opnieuw om {when}."),
+    "cs": ("Kontrola přerušena", "Kontrola byla přerušena dřív, než je prověřil antivirus.", "Poslední pokus o aktualizaci proběhl nedávno. Zkuste to znovu v {when}."),
+    "sk": ("Kontrola prerušená", "Kontrola bola prerušená skôr, než ich preveril antivírus.", "Posledný pokus o aktualizáciu bol nedávno. Skúste to znova o {when}."),
+    "uk": ("Перевірку перервано", "Перевірку перервано, перш ніж файли перевірив антивірус.", "Остання спроба оновлення була нещодавно. Спробуйте ще раз о {when}."),
+    "ru": ("Проверка прервана", "Проверка прервана до того, как файлы проверил антивирус.", "Последняя попытка обновления была недавно. Повторите в {when}."),
+    "tr": ("Tarama durduruldu", "Tarama, dosyalar bir antivirüsle denetlenmeden durduruldu.", "Son güncelleme denemesi kısa süre önceydi. Yeniden deneme saati: {when}."),
+    "zh": ("扫描已停止", "扫描在杀毒引擎检查这些文件之前已停止。", "刚刚尝试过更新。请在 {when} 重试。"),
+}
+KEYS += _MORE_KEYS
 PAGES = {}
 for _lang, _text in _TEXT.items():
-    _values = _text.split("\n")
+    _values = [*_text.split("\n"), *_MORE[_lang]]
     if len(_values) != len(KEYS):
         raise ValueError(f"{_lang}: {len(_values)} of {len(KEYS)} texts")
     PAGES[_lang] = dict(zip(KEYS, _values))

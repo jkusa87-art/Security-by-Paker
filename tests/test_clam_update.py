@@ -11,7 +11,7 @@ import unittest
 from unittest.mock import patch
 from shared.clam_database import DatabaseStatus,Header
 from shared.clam_update import (update_database,result_for,MANUAL_INTERVAL,AUTO_INTERVAL,
-                                FAILURE_INTERVAL)
+                                FAILURE_INTERVAL,RETRY_INTERVAL,retry_delay)
 from shared.clam_worker import (FRESHCLAM_CONFIG,freshclam_command,managed_database,freshclam,
     record_attempt,attempt_allowed,attempt_state,COOLDOWN_EXIT,CACHE_INVALID_EXIT,WORKER_ERROR_EXIT,
     freshclam_failure,allowed_database_name)
@@ -80,6 +80,10 @@ class FreshClamTests(unittest.TestCase):
         self.assertGreaterEqual(MANUAL_INTERVAL,3600)
         self.assertGreaterEqual(AUTO_INTERVAL,6*3600)
         self.assertGreaterEqual(FAILURE_INTERVAL,24*3600)
+        self.assertEqual(retry_delay("off"),0)
+        for state in ("cancelled","cooldown"):self.assertEqual(retry_delay(state),RETRY_INTERVAL,state)
+        for state in ("updated","current","connection_failed","timeout"):self.assertEqual(retry_delay(state),MANUAL_INTERVAL,state)
+        for state in ("limited","failed","validation_failed","cache_invalid"):self.assertEqual(retry_delay(state),FAILURE_INTERVAL,state)
 
     def test_no_arbitrary_actions(self):
         self.assertEqual(freshclam(["--daemon","foo"]),2)
@@ -152,6 +156,37 @@ class FreshClamTests(unittest.TestCase):
                 self.assertEqual(freshclam(["update",str(scanner)]),COOLDOWN_EXIT)
                 child.assert_called_once()
 
+    @unittest.skipUnless(os.name=="nt","Windows worker guard")
+    def test_interrupted_update_recovers_after_a_short_pause(self):
+        # 0.22: closing the program or starting a scan left tmp.<hex> behind and
+        # a 24 h pause, so the database stayed out of date.
+        with tempfile.TemporaryDirectory() as tmp, patch.dict(os.environ,{"LOCALAPPDATA":tmp}):
+            root=Path(tmp);scanner=root/"clamscan.exe";scanner.touch();(root/"freshclam.exe").touch()
+            cache=managed_database(create=True)
+            old=cache.parent/"freshclam-attempt.json"
+            now=int(time.time())
+            record_attempt(old,now,FAILURE_INTERVAL)
+            state=cache.parent/"freshclam-attempt-2.json"
+            def killed(*args,**kwargs):
+                work=cache/"tmp.0123456789";work.mkdir();(work/"daily.cvd").write_bytes(b"partial")
+                raise KeyboardInterrupt
+            with patch("shared.clam_worker.windows_job"),patch("shared.clam_worker.subprocess.run",side_effect=killed):
+                with self.assertRaises(KeyboardInterrupt):freshclam(["update",str(scanner)])
+            self.assertFalse(old.exists())
+            a,b=attempt_state(state)
+            self.assertEqual(b-a,RETRY_INTERVAL)
+            self.assertEqual(managed_database(),cache)
+            (cache/"tmp.other").mkdir()
+            with self.assertRaises(ValueError):managed_database()
+            (cache/"tmp.other").rmdir()
+            with patch("shared.clam_worker.windows_job"),patch("shared.clam_worker.time.time",return_value=b),\
+                    patch("shared.clam_worker.subprocess.run",return_value=subprocess.CompletedProcess([],5)) as child:
+                self.assertEqual(freshclam(["update",str(scanner)]),5)
+                child.assert_called_once()
+            self.assertFalse((cache/"tmp.0123456789").exists())
+            a,b=attempt_state(state)
+            self.assertEqual(b-a,MANUAL_INTERVAL)
+
     @unittest.skipUnless(os.name=="nt","Windows worker post-update fixture")
     def test_successful_update_keeps_versioned_signatures_and_guard(self):
         # Reproduce the exact directory structure seen in the physical pilot.
@@ -171,7 +206,7 @@ class FreshClamTests(unittest.TestCase):
                 cache=managed_database()
                 self.assertEqual({p.name for p in cache.iterdir()},set(names))
                 self.assertEqual((cache/"daily-28217.cvd.sign").read_bytes(),b"harmless fixture")
-                a,b=attempt_state(cache.parent/"freshclam-attempt.json")
+                a,b=attempt_state(cache.parent/"freshclam-attempt-2.json")
                 self.assertEqual(b-a,MANUAL_INTERVAL)
                 self.assertEqual(freshclam(["update",str(scanner)]),COOLDOWN_EXIT)
                 child.assert_called_once()

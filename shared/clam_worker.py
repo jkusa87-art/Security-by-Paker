@@ -16,6 +16,7 @@ from ctypes import wintypes
 import os
 from pathlib import Path
 import re
+import shutil
 import stat
 import subprocess
 import sys
@@ -122,6 +123,9 @@ for _stem in ("main","daily","bytecode"):
 # Keep the filename allowlist narrow and bound the size of detached signatures.
 _VERSIONED_CVD_SIGNATURE = re.compile(r"(?:main|daily|bytecode)-[1-9][0-9]{0,9}\.cvd\.sign\Z", re.ASCII)
 _MAX_DETACHED_SIGNATURE = 128 * 1024
+# FreshClam works in <database>/tmp.<10 hex digits> and removes it on exit. A
+# cancelled update kills the process, so the folder can stay behind.
+_INTERRUPTED_DOWNLOAD = re.compile(r"tmp\.[0-9a-f]{10}\Z", re.ASCII)
 
 
 def allowed_database_name(name):
@@ -142,7 +146,12 @@ def managed_database(create=False):
     # Reject unexpected files, directories, junctions and hardlinks rather than
     # risk replacing user data. Do not remove anything on failure.
     for i,entry in enumerate(root.iterdir()):
-        if i>=32 or not allowed_database_name(entry.name):
+        if i>=32:
+            raise ValueError("unexpected_database_entry")
+        if _INTERRUPTED_DOWNLOAD.fullmatch(entry.name):
+            local_path(str(entry),directory=True)
+            continue
+        if not allowed_database_name(entry.name):
             raise ValueError("unexpected_database_entry")
         local_path(str(entry))
         info=entry.lstat()
@@ -151,6 +160,13 @@ def managed_database(create=False):
         if entry.name.lower().endswith(".sign") and not 0<info.st_size<=_MAX_DETACHED_SIGNATURE:
             raise ValueError("invalid_detached_signature_size")
     return root
+
+
+def remove_interrupted_downloads(root):
+    """Delete only FreshClam's own leftover work folders. Call under update_lock."""
+    for entry in list(root.iterdir()):
+        if _INTERRUPTED_DOWNLOAD.fullmatch(entry.name):
+            shutil.rmtree(local_path(str(entry),directory=True),ignore_errors=True)
 
 
 @contextmanager
@@ -186,10 +202,14 @@ def update_lock():
 # applies across app restarts, including process crashes and cancelled updates.
 MANUAL_INTERVAL = 3600
 FAILURE_INTERVAL = 24 * 3600
+RETRY_INTERVAL = 600  # interrupted by the user, not refused by the provider
 WORKER_ERROR_EXIT = 74
 COOLDOWN_EXIT = 75
 CACHE_INVALID_EXIT = 76
-ATTEMPT_NAME = "freshclam-attempt.json"
+# Version 0.22 also wrote a 24 h pause for interrupted updates into the old file.
+OLD_ATTEMPT_NAME = "freshclam-attempt.json"
+ATTEMPT_NAME = "freshclam-attempt-2.json"
+CONNECTION_EXITS = (5,)
 
 # Only fixed reason identifiers cross the worker boundary. Raw exception
 # messages can contain local paths; never display or log them here.
@@ -248,7 +268,7 @@ def attempt_allowed(path,now):
 
 
 def record_attempt(path,now,delay):
-    if delay not in (MANUAL_INTERVAL,FAILURE_INTERVAL):
+    if delay not in (RETRY_INTERVAL,MANUAL_INTERVAL,FAILURE_INTERVAL):
         raise ValueError("invalid_attempt_delay")
     attempt_state(path) # do not replace unrelated, malformed or linked data
     tmp=None
@@ -322,12 +342,19 @@ def freshclam(args):
                 state=database.parent/ATTEMPT_NAME
                 if not attempt_allowed(state,int(time.time())):
                     return COOLDOWN_EXIT
+                remove_interrupted_downloads(database)
             except (OSError,ValueError) as exc:
                 return freshclam_failure(phase,exc,CACHE_INVALID_EXIT)
-            # Reserve a failure-length cooldown before any network access.
-            # A cancellation/kill must not permit an immediate retry on restart.
+            # Reserve a short pause before any network access: a cancelled or
+            # killed update must not permit an immediate retry on restart.
             phase="reserve"
-            record_attempt(state,int(time.time()),FAILURE_INTERVAL)
+            record_attempt(state,int(time.time()),RETRY_INTERVAL)
+            old=database.parent/OLD_ATTEMPT_NAME
+            try:
+                if attempt_state(old) is not None:
+                    old.unlink()
+            except (OSError,ValueError):
+                pass  # not our file; it no longer matters
             # Config is outside the database; no user-controlled config lines.
             phase="config"
             with tempfile.TemporaryDirectory(prefix="paker-freshclam-",
@@ -341,6 +368,10 @@ def freshclam(args):
                 managed_database() # reject unexpected post-update contents
                 phase="commit"
                 record_attempt(state,int(time.time()),MANUAL_INTERVAL)
+            else:
+                phase="commit"
+                record_attempt(state,int(time.time()),
+                               MANUAL_INTERVAL if result in CONNECTION_EXITS else FAILURE_INTERVAL)
             return result
     except (OSError,ValueError,KeyError) as exc:
         return freshclam_failure(phase,exc)

@@ -1,4 +1,4 @@
-# Ochrona AI by Paker 0.22.0-beta.1
+# Ochrona AI by Paker 0.23.0-beta.1
 
 Drugi skaner i ochrona przed oszustwami na Windows. Działa obok Twojego antywirusa i go nie zastępuje. Bez konta, reklam i opłat.
 
@@ -37,6 +37,6 @@ Zależności opcjonalne: `requirements-vault.txt`, `requirements-yara.txt`, `req
 
 ## Dokumentacja
 
-[Kontrole gotowości](docs/BETA_READINESS.md) · [Zmiany w 0.21](docs/ZMIANY_0.22.md) · [Android](android/README.md) · [Historia wersji](docs/HISTORIA_WERSJI.md) · [Testy](docs/TESTS.md)
+[Kontrole gotowości](docs/BETA_READINESS.md) · [Zmiany w 0.23](docs/ZMIANY_0.23.md) · [Android](android/README.md) · [Historia wersji](docs/HISTORIA_WERSJI.md) · [Testy](docs/TESTS.md)
 
 Wydawca: PakerSoft, [pakersoft.com](https://pakersoft.com/). Licencja GPL-3.0-only, bez gwarancji.

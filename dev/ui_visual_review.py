@@ -149,6 +149,9 @@ def main():
                 settle();time.sleep(.02)
             assert not app.running and sorted(r.state for r in app.results)==["review","unknown"]
             settle();capture(root,out/"Wynik.png","#f8fafc")
+            app.phase="cancelled";app.refresh();app.resolved=set(range(len(app.results)));app.update_status();settle()
+            capture(root,out/"Przerwany.png","#f8fafc")
+            app.phase="finished";app.resolved=set();app.refresh();settle()
             index=app.attention()[0]
             app.move_to_quarantine(index);settle()
             assert not (folder/"faktura.pdf.exe").exists() and not app.attention()

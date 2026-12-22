@@ -27,6 +27,14 @@ def engine_used(results):
     return any(e.state == "no_detections" for r in results for e in r.evidence)
 
 
+def unverified_reason(results, interrupted=False):
+    """Text key for files that no virus engine has cleared."""
+    if interrupted:
+        return "r_cut_text"
+    codes = {e.code for r in results for e in r.evidence if e.code.startswith("clam_db_")}
+    return "s_old" if codes - {"clam_db_missing"} else "r_ok_weak"
+
+
 def explanation(tr, result):
     """One sentence for a result that needs a decision."""
     if result.state == "test":

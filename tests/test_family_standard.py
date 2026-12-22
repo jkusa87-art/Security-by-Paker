@@ -5,6 +5,7 @@ import string
 import tempfile
 import threading
 import unittest
+from unittest.mock import Mock
 from unittest.mock import patch
 
 from desktop import banner
@@ -61,7 +62,8 @@ class Standard(unittest.TestCase):
         app = App.__new__(App)
         app.closing = app.running = app.isolation_busy = app.yara_busy = app.feed_busy = app.clam_connecting = False
         app.monitor_window = None
-        app.clam = object()
+        app.clam = Mock()
+        app.clam.last_database_status.state = "recent_header"
         stop = app.clam_update_stop = threading.Event()
         later = []
         app.root = type("Root", (), {"after": lambda self, delay, action: later.append(action)})()

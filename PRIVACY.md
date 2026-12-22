@@ -1,4 +1,4 @@
-# Prywatność / Privacy — 0.22.0-beta.1
+# Prywatność / Privacy — 0.23.0-beta.1
 
 ## Windows i Linux: stan od 0.21
 - Pliki, wiadomości, linki i polecenia są analizowane lokalnie. Program ich nie wysyła. Brak telemetrii i konta.
@@ -206,12 +206,12 @@ Paker does not upload files, hashes, messages or inspected URLs.
 Downloaded databases and FreshClam state remain in the per-user local
 cache. Auto-updates are session-only, not a background service.
 
-0.19: trwały lokalny plik `freshclam-attempt.json` zawiera wyłącznie
+0.19: trwały lokalny plik `freshclam-attempt-2.json` zawiera wyłącznie
 dwie liczby czasu (ostatnia próba i najwcześniejsza kolejna próba).
 Nie zawiera plików, ścieżek, wiadomości, adresów ani historii skanowania.
 Stan ponowień monitorowania pozostaje w pamięci otwartej sesji.
 
-0.19: the updater's local `freshclam-attempt.json` stores only two
+0.19: the updater's local `freshclam-attempt-2.json` stores only two
 timestamps; monitor retries remain session-memory only.
 
 Zmiany niewydane: monitoring procesów Windows tylko po świadomej zgodzie.

@@ -11,14 +11,26 @@ import subprocess
 import tempfile
 import time
 from .clam_database import database_status
-from .clam_worker import (managed_database, MANUAL_INTERVAL, FAILURE_INTERVAL,
+from .clam_worker import (managed_database, MANUAL_INTERVAL, FAILURE_INTERVAL, RETRY_INTERVAL,
                           COOLDOWN_EXIT, CACHE_INVALID_EXIT, WORKER_ERROR_EXIT,
                           FRESHCLAM_PHASES, FRESHCLAM_REASONS, freshclam_error_reason)
 from .worker_launch import worker_command, child_environment
 
 AUTO_INTERVAL = 6 * 3600
-TIMEOUT = 600
+TIMEOUT = 1800  # the first download is large; slow links need more than 10 minutes
 OUTPUT_LIMIT = 1024 * 1024
+
+def retry_delay(state):
+    """Seconds before this session may start another update after `state`."""
+    if state=="off":
+        return 0
+    if state in ("cancelled","cooldown"):
+        # The worker keeps its own durable pause and refuses without network access.
+        return RETRY_INTERVAL
+    if state in ("updated","current","connection_failed","timeout","engine_setup_failed"):
+        return MANUAL_INTERVAL
+    return FAILURE_INTERVAL
+
 
 @dataclass(frozen=True)
 class UpdateResult:

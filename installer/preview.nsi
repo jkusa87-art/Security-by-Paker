@@ -6,7 +6,7 @@ ManifestDPIAware true
 !include "FileFunc.nsh"
 !include "LogicLib.nsh"
 !include "nsDialogs.nsh"
-!define VERSION "0.22.0-beta.1"
+!define VERSION "0.23.0-beta.1"
 !ifdef PAKER_RELEASE_CANDIDATE
   ; Production identity for isolated CI validation only. Output is UNSIGNED.
   !define KEY "Software\Microsoft\Windows\CurrentVersion\Uninstall\PakerSecurity"
@@ -16,7 +16,7 @@ ManifestDPIAware true
   !define MARKER_FILE "paker-security-release.id"
   !define MARKER_VALUE "PAKER-SECURITY-NSIS-RELEASE-1"
   !define FILE_DESCRIPTION "AI Security by Paker beta release candidate setup"
-  OutFile "..\release-candidate\AI-Security-by-Paker-0.22.0-beta.1-Windows-x64-UNSIGNED-release-candidate.exe"
+  OutFile "..\release-candidate\AI-Security-by-Paker-0.23.0-beta.1-Windows-x64-UNSIGNED-release-candidate.exe"
   InstallDir "$LOCALAPPDATA\Programs\AI Security by Paker"
 !else
   !define KEY "Software\Microsoft\Windows\CurrentVersion\Uninstall\PakerSecurityPreviewNSIS"
@@ -26,7 +26,7 @@ ManifestDPIAware true
   !define MARKER_FILE "paker-security-preview.id"
   !define MARKER_VALUE "PAKER-SECURITY-NSIS-PREVIEW-1"
   !define FILE_DESCRIPTION "AI Security by Paker unsigned test setup"
-  OutFile "..\release-preview\AI-Security-by-Paker-0.22.0-beta.1-Windows-x64-UNSIGNED-test-setup.exe"
+  OutFile "..\release-preview\AI-Security-by-Paker-0.23.0-beta.1-Windows-x64-UNSIGNED-test-setup.exe"
   InstallDir "$LOCALAPPDATA\Programs\AI Security by Paker NSIS Preview"
 !endif
 Name "${CHANNEL_NAME}"
@@ -34,7 +34,7 @@ InstallDirRegKey HKCU "${KEY}" "InstallLocation"
 RequestExecutionLevel user
 SetCompressor /SOLID lzma
 BrandingText "PakerSoft.com | ${VERSION}"
-VIProductVersion "0.22.0.1"
+VIProductVersion "0.23.0.1"
 VIAddVersionKey "ProductName" "${CHANNEL_NAME}"
 VIAddVersionKey "CompanyName" "PakerSoft"
 VIAddVersionKey "FileDescription" "${FILE_DESCRIPTION}"

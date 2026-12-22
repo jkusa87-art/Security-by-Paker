@@ -18,7 +18,7 @@ from .appearance import (RoundedCard, ScrollPage, SidebarPages, blend, fill_wrap
 from .banner import BannerBar
 from .i18n import LANGUAGES
 from .safe_text import safe_text
-from .verdicts import check_text, engine_used, explanation, group, overview
+from .verdicts import check_text, engine_used, explanation, unverified_reason, group, overview
 
 FONT = "Segoe UI"
 CARD_LIMIT = 15
@@ -256,6 +256,8 @@ class Pages:
             title.pack(anchor="w")
             note = fill_wrap(ttk.Label(box, style="CardMuted.TLabel", justify="left"))
             note.pack(fill="x")
+            if key == "ok":
+                self.database_button = ttk.Button(box, style="TButton", command=self.database_action)
             self.group_rows[key] = (outer, title, note)
         foot = self.row(self.groups, padding=(0, 10))
         self.details_button = self.text_button(foot, "r_details", self.toggle_details, "Link.TButton")
@@ -587,7 +589,7 @@ class Pages:
             return "setup"
         if self.clam is None:
             return "missing"
-        return "fresh" if self.clam.last_database_status.state == "recent_header" else "old"
+        return {"recent_header": "fresh", "missing": "missing"}.get(self.clam.last_database_status.state, "old")
 
     def update_overview(self):
         """Cheap enough to call on every status tick; redraws only what changed."""
@@ -598,7 +600,7 @@ class Pages:
         clean = last is not None and not last["detected"] and not last["review"] and last["count"] > 0
         tone, mark, title, action = overview(
             closing=self.closing, running=self.running, setup=database == "setup" and not self.defender_ready(),
-            engine=self.clam is not None, fresh=database == "fresh", defender=self.defender_ready(), pending=pending,
+            engine=self.clam is not None and database != "missing", fresh=database == "fresh", defender=self.defender_ready(), pending=pending,
             danger=any(self.results[i].state == "detected" for i in self.attention()), last=clean)
         self._hero_action = action
         color = {"review": "#d97706", "danger": "#b91c1c", "success": "#047857"}[tone]
@@ -662,17 +664,17 @@ class Pages:
         elif not started:
             tone, mark, title, note = p.muted, "scan", self.tr("s_ready"), self.tr("r_none")
         else:
-            note = self.tr("r_progress").format(count=sum(r.sha256 is not None for r in self.results))
+            note = self.tr("r_progress").format(count=sum(r.sha256 is not None and r.state != "cancelled" for r in self.results))
             if pending:
                 tone, mark = ("#b91c1c" if detected else "#d97706"), "alert"
                 title = self.tr("s_action").format(count=pending)
             elif self.phase == "cancelled":
-                tone, mark, title = p.muted, "alert", self.tr("cancelled")
+                tone, mark, title = p.muted, "alert", self.tr("r_cut")
             elif not any(group(r, self.known) == "ok" for r in self.results) and not self.resolved:
                 tone, mark, title = "#d97706", "alert", self.tr("r_fail").format(count=len(self.results))
             elif not engine_used(self.results):
                 # Nothing suspicious by name, but no current virus database was used.
-                tone, mark, title = "#d97706", "alert", self.tr("s_nodb" if self.clam is None else "s_old")
+                tone, mark, title = "#d97706", "alert", self.tr("s_old" if unverified_reason(self.results) == "s_old" else "s_nodb")
             else:
                 tone, mark, title = "#047857", "check", self.tr("s_clean")
         self.scan_image.configure(image=self.art.shield(tone, p.card, mark))
@@ -689,8 +691,15 @@ class Pages:
             self.groups.pack(fill="x", pady=(0, 14), after=self.findings) if have else self.groups.pack_forget()
         if have:
             ok = sum(group(r, self.known) == "ok" for r in self.results)
-            failed = sum(group(r, self.known) == "unchecked" for r in self.results)
-            text = "r_ok_text" if engine_used(self.results) else "r_ok_weak" if self.clam is None else "s_old"
+            # The file being read when the user pressed Cancel is not a failure.
+            failed = sum(group(r, self.known) == "unchecked" and r.state != "cancelled" for r in self.results)
+            text = "r_ok_text" if engine_used(self.results) else unverified_reason(self.results, self.phase == "cancelled")
+            database = self.database_state()
+            fix = os.name == "nt" and not self.running and text in ("s_old", "r_ok_weak") and database in ("old", "missing")
+            self.database_button.configure(text=self.tr("s_update" if database == "old" else "s_getdb"),
+                                           state="disabled" if self.busy() else "normal")
+            if fix != bool(self.database_button.winfo_manager()):
+                self.database_button.pack(side="right", padx=(16, 0), before=self.group_rows["ok"][1]) if fix else self.database_button.pack_forget()
             for key, count, title, text in (("ok", ok, "r_ok", text),
                                             ("unchecked", failed, "r_fail", "r_fail_text")):
                 box, heading, body = self.group_rows[key]
