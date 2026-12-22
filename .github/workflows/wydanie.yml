@@ -25,8 +25,11 @@ jobs:
           run=$(gh api "repos/$GITHUB_REPOSITORY/actions/workflows/check.yml/runs?head_sha=$GITHUB_SHA&status=success" --jq '.workflow_runs[0].id // empty')
           test -n "$run" || { echo "::error::No successful check for $GITHUB_SHA"; exit 1; }
           gh run download "$run" --repo "$GITHUB_REPOSITORY" --name windows-installer --dir "$RUNNER_TEMP/tested"
-          cd "$RUNNER_TEMP/tested/release-candidate"
-          sha256sum --check --strict SHA256SUMS.txt
+          # The artifact keeps the runner's folder layout above release-candidate.
+          mapfile -t found < <(find "$RUNNER_TEMP/tested" -type d -name release-candidate)
+          test "${#found[@]}" -eq 1
+          cd "${found[0]}"
+          tr -d '\r' < SHA256SUMS.txt | sha256sum --check --strict -
           name="AI-Security-by-Paker-$version"
           out="$RUNNER_TEMP/out"; mkdir "$out"
           cp "$name-Windows-x64-UNSIGNED-release-candidate.exe" "$out/$name-Windows-x64.exe"
