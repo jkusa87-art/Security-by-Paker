@@ -3,6 +3,8 @@
 Keys missing here fall back to English. Placeholders are checked by the tests.
 GPL-3.0-only.
 """
+from .i18n_tools import KEYS as _TOOL_KEYS, TEXTS as _TOOL_TEXTS
+
 KEYS = """auto_title
 auto_enable
 auto_disable
@@ -2051,8 +2053,9 @@ assert all(len(text.split("\n")) == len(KEYS) for text in TEXTS.values())
 
 def apply(catalogue):
     """Replace English placeholders of one catalogue {language: {key: text}}."""
-    for lang, text in TEXTS.items():
-        for key, value in zip(KEYS, text.split("\n")):
-            for name in (key, "evidence_" + key) if key.startswith("clam_db_") else (key,):
-                if name in catalogue[lang]:
-                    catalogue[lang][name] = value
+    for keys, texts in ((KEYS, TEXTS), (_TOOL_KEYS, _TOOL_TEXTS)):
+        for lang, text in texts.items():
+            for key, value in zip(keys, text.split("\n")):
+                for name in (key, "evidence_" + key) if key.startswith("clam_db_") else (key,):
+                    if name in catalogue[lang]:
+                        catalogue[lang][name] = value

@@ -975,5 +975,22 @@ for _lang,_strings in STRINGS.items():
     _strings.update(_DASHBOARD_PL if _lang=="pl" else _DASHBOARD_EN)
 KEYS.extend(_DASHBOARD_EN)
 
+_CONNECT_EN={
+    "clam_connect_warning":"Choose only an officially installed ClamAV. The engine and optional FreshClam run with your permissions.",
+    "clam_select_scanner":"Select trusted clamscan",
+    "clam_select_database":"Select ClamAV signature database directory",
+    "clam_connect_error":"Cannot connect engine:",
+}
+_CONNECT_PL={
+    "clam_connect_warning":"Wybierz wyłącznie oficjalnie zainstalowany ClamAV. Silnik i opcjonalny FreshClam działają z Twoimi uprawnieniami.",
+    "clam_select_scanner":"Wybierz zaufany clamscan",
+    "clam_select_database":"Wybierz katalog bazy sygnatur ClamAV",
+    "clam_connect_error":"Nie można podłączyć silnika:",
+}
+assert set(_CONNECT_EN)==set(_CONNECT_PL)
+for _lang,_strings in STRINGS.items():
+    _strings.update(_CONNECT_PL if _lang=="pl" else _CONNECT_EN)
+KEYS.extend(_CONNECT_EN)
+
 from .i18n_family import apply as _apply_family
 _apply_family(STRINGS)

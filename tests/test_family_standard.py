@@ -11,6 +11,7 @@ from desktop import banner
 from desktop.app import App
 from desktop.i18n import LANGUAGES, STRINGS
 from desktop.i18n_family import KEYS, TEXTS
+from desktop.i18n_tools import KEYS as TOOL_KEYS, TEXTS as TOOL_TEXTS
 from desktop.ui_copy import UI_STRINGS
 from shared.system_language import from_windows
 
@@ -29,12 +30,24 @@ class Standard(unittest.TestCase):
 
     def test_main_screens_are_translated(self):
         self.assertEqual(set(TEXTS), set(LANGUAGES) - {"pl", "en"})
+        self.assertEqual(set(TOOL_TEXTS), set(TEXTS))
+        self.assertEqual(len(TOOL_KEYS), len(set(TOOL_KEYS)))
+        self.assertFalse(set(TOOL_KEYS) & set(KEYS))
         text = lambda lang, key: STRINGS[lang].get(key) or UI_STRINGS[lang].get(key)
         for lang in TEXTS:
-            for key in KEYS:
+            for key in KEYS + TOOL_KEYS:
                 self.assertEqual(fields(text(lang, key)), fields(text("en", key)), (lang, key))
                 if len(text("en", key)) > 20:
                     self.assertNotEqual(text(lang, key), text("en", key), (lang, key))
+
+    def test_advanced_tools_have_no_english_leftovers(self):
+        groups = ("vault_", "monitor_", "process_", "isolation_", "feed_", "yara_", "clam_", "evidence_")
+        unused = {"process_scam_context"}
+        for lang in TOOL_TEXTS:
+            for catalogue in (STRINGS, UI_STRINGS):
+                for key, english in catalogue["en"].items():
+                    if key.startswith(groups) and key not in unused and len(english) > 20:
+                        self.assertNotEqual(catalogue[lang][key], english, (lang, key))
 
     def test_database_setup_does_not_block_scanning(self):
         app = App.__new__(App)
