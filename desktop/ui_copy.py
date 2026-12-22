@@ -58,3 +58,6 @@ for _lang, _strings in UI_STRINGS.items():
 from .pages_copy import PAGES as _PAGES
 for _lang, _labels in _PAGES.items():
     UI_STRINGS[_lang].update(_labels)
+
+from .i18n_family import apply as _apply_family
+_apply_family(UI_STRINGS)

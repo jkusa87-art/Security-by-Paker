@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 from dataclasses import dataclass
+from shared.clam_database import database_status
 from shared.clam_update import update_database, UpdateResult
 from shared.clam_worker import managed_database
 from shared.managed_engine import prepare
@@ -31,7 +32,7 @@ class SetupOptions:
         return vars(self).copy()
 
 
-def provision_clam(network, refresh, stop):
+def provision_clam(network, refresh, stop, ready=None):
     """Attach a verified local engine, updating its managed DB only when allowed."""
     try:
         executable = prepare(network and refresh, stop)
@@ -42,6 +43,8 @@ def provision_clam(network, refresh, stop):
         database = managed_database(create=True)
         if update_database(executable, stop, probe=True, timeout=30).state != "probe_ok":
             return None, UpdateResult("engine_setup_failed")
+        if ready is not None and database_status(database).state == "recent_header":
+            ready(ClamAV(executable, database=database))
         result = update_database(executable, stop) if network and refresh else UpdateResult("off")
         if stop.is_set():
             return None, UpdateResult("cancelled")

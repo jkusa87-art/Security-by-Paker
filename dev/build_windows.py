@@ -11,7 +11,7 @@ import sys
 import tempfile
 
 ROOT=Path(__file__).resolve().parents[1]
-VERSION="0.21.0-beta.1"
+VERSION="0.22.0-beta.1"
 
 def run(*args,timeout=600,env=None):
     subprocess.run([str(x) for x in args],cwd=ROOT,check=True,timeout=timeout,env=env)
@@ -308,7 +308,7 @@ def main():
     if target.exists() or (dist/"PakerSecurityWorker").exists():
         raise SystemExit("Use a fresh build directory")
     common=(sys.executable,"-m","PyInstaller","--noconfirm","--clean","--onedir","--noupx","--paths",ROOT,"--distpath",dist)
-    run(*common,"--windowed","--name","AI-Security-by-Paker","--icon",ROOT/"shared/assets/security.ico","--add-data","shared/assets/security-48.png:shared/assets","--add-data","shared/models:shared/models","dev/frozen_app.py")
+    run(*common,"--windowed","--name","AI-Security-by-Paker","--icon",ROOT/"shared/assets/security.ico","--add-data","shared/assets/security-48.png:shared/assets","--add-data","shared/assets/bar:shared/assets/bar","--add-data","shared/assets/ads:shared/assets/ads","--add-data","shared/models:shared/models","dev/frozen_app.py")
     run(*common,"--console","--name","PakerSecurityWorker","dev/frozen_worker.py")
     shutil.move(str(dist/"PakerSecurityWorker"),str(target/"worker"))
     notice_files(target)

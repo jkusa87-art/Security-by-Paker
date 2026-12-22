@@ -974,3 +974,6 @@ assert set(_DASHBOARD_EN)==set(_DASHBOARD_PL)
 for _lang,_strings in STRINGS.items():
     _strings.update(_DASHBOARD_PL if _lang=="pl" else _DASHBOARD_EN)
 KEYS.extend(_DASHBOARD_EN)
+
+from .i18n_family import apply as _apply_family
+_apply_family(STRINGS)

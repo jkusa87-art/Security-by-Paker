@@ -305,6 +305,8 @@ class ControlArt:
         for name,states in faces.items():
             for state,(fill,line) in states.items():
                 self.image("Face"+name+"-"+state).configure(data=rounded_png(28,9,fill,line,1.6 if state=="focus" else 1,(180,30)))
+        for state,(fill,line) in {"":(p.card,p.line),"active":(blend(p.card,p.edge,.18),p.edge),"focus":(p.card,p.brand)}.items():
+            self.image("FaceRound-"+state).configure(data=rounded_png(36,18,fill,line,1.6 if state=="focus" else 1))
         cards={"FaceLine":p.line,"FaceDangerCard":p.danger,"FaceReviewCard":p.review}
         for name,line in cards.items():
             self.image(name+"-").configure(data=rounded_png(36,14,p.card,line,1,(1200,400)))
@@ -312,6 +314,9 @@ class ControlArt:
             self.built=True
             for name,states in faces.items():self._element("Face"+name,states,10)
             for name in cards:self._element(name,{},15)
+            self.style.element_create("FaceRound","image",self.image("FaceRound-"),("active",self.image("FaceRound-active")),
+                                      ("focus",self.image("FaceRound-focus")),sticky="",width=36,height=36)
+            self.style.layout("Round.TButton",[("FaceRound",{"sticky":"nsew","children":[("Button.label",{"sticky":""})]})])
             self.style.layout("TEntry",[("FacePlain",{"sticky":"nsew","children":[
                 ("Entry.padding",{"sticky":"nsew","children":[("Entry.textarea",{"sticky":"nsew"})]})]})])
             self.style.layout("Field.TFrame",[("FacePlain",{"sticky":"nsew"})])

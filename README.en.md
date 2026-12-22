@@ -1,4 +1,4 @@
-# AI Security by Paker 0.21.0-beta.1
+# AI Security by Paker 0.22.0-beta.1
 
 A second-opinion scanner and scam checker for Windows. It works next to your antivirus and does not replace it. No account, ads or fees.
 
