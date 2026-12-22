@@ -279,17 +279,25 @@ class Pages:
         left = RoundedCard(grid, padding=(20, 18))
         right = self.scam_result = RoundedCard(grid, padding=(20, 18))
 
+        # One calculation from the page width. Labels here do not measure
+        # themselves: two equal columns would keep adjusting to each other.
+        self.scam_wrap = 300
+
         def arrange(event):
-            wide = event.width >= 660
-            if wide == getattr(self, "_scam_wide", None):
-                return
-            self._scam_wide = wide
-            grid.columnconfigure(0, weight=1, uniform="scam" if wide else "")
-            grid.columnconfigure(1, weight=int(wide), uniform="scam" if wide else "")
+            width = event.width - 56
+            wide = width >= 660
+            column = (width - 14) // 2 if wide else width
+            grid.columnconfigure(0, weight=1, minsize=column)
+            grid.columnconfigure(1, weight=int(wide), minsize=column if wide else 0)
             left.grid(row=0, column=0, sticky="nsew", padx=(0, 7) if wide else 0, pady=0 if wide else (0, 14))
             right.grid(row=0 if wide else 1, column=int(wide), sticky="nsew", padx=(7, 0) if wide else 0)
-        grid.bind("<Configure>", arrange)
-        self.label(left, "c_label", "CardStrong.TLabel", wrap=True).pack(fill="x", pady=(0, 8))
+            self.scam_wrap = max(150, column - 60)
+            for card in (left, self.scam_content):
+                for child in card.winfo_children():
+                    if isinstance(child, ttk.Label):
+                        child.configure(wraplength=self.scam_wrap)
+        self.scam_tab.canvas.bind("<Configure>", arrange, add="+")
+        self.label(left, "c_label", "CardStrong.TLabel", wraplength=self.scam_wrap).pack(fill="x", pady=(0, 8))
         field = ttk.Frame(left, style="Field.TFrame", padding=5)
         field.pack(fill="both", expand=True)
         self.scam_text = self.plain_text(field, height=9, width=20)
@@ -298,7 +306,7 @@ class Pages:
         line = self.row(left, padding=(0, 10, 0, 0))
         self.text_button(line, "g_clear", self.clear_scam).pack(side="right", padx=(8, 0))
         self.text_button(line, "s_check", self.check_scam, "Accent.TButton").pack(side="left", fill="x", expand=True)
-        self.label(left, "s_local", "CardMuted.TLabel", wrap=True).pack(fill="x", pady=(10, 0))
+        self.label(left, "s_local", "CardMuted.TLabel", wraplength=self.scam_wrap).pack(fill="x", pady=(10, 0))
         self.scam_content = ttk.Frame(right, style="Surface.TFrame")
         self.scam_content.pack(fill="both", expand=True)
         self.render_scam()
@@ -916,18 +924,18 @@ class Pages:
         outcome = self.scam_outcome
         self.scam_result.configure(style=RoundedCard.STYLES[{"danger": "danger", "review": "review"}.get(outcome and outcome[0], "line")])
         if outcome is None:
-            fill_wrap(ttk.Label(self.scam_content, text=self.tr("c_idle"), style="CardMuted.TLabel")).pack(fill="x")
+            ttk.Label(self.scam_content, text=self.tr("c_idle"), style="CardMuted.TLabel", wraplength=self.scam_wrap).pack(fill="x")
             return
         tone, title, reasons, advice = outcome
         style = {"danger": "DangerHero", "review": "ReviewHero"}.get(tone, "PlainHero")
-        fill_wrap(ttk.Label(self.scam_content, text=title, style=style + ".TLabel", justify="left")).pack(fill="x", pady=(0, 12))
+        ttk.Label(self.scam_content, text=title, style=style + ".TLabel", justify="left", wraplength=self.scam_wrap).pack(fill="x", pady=(0, 12))
         for heading, lines in (("c_why" if tone != "neutral" else None, reasons), ("c_do", advice)):
             if not lines:
                 continue
             if heading:
                 ttk.Label(self.scam_content, text=self.tr(heading), style="CardStrong.TLabel").pack(anchor="w")
             for text in lines[:6]:
-                fill_wrap(ttk.Label(self.scam_content, text=("• " if len(lines) > 1 else "") + text, style="Card.TLabel", justify="left")).pack(fill="x", pady=(2, 4))
+                ttk.Label(self.scam_content, text=("• " if len(lines) > 1 else "") + text, style="Card.TLabel", justify="left", wraplength=self.scam_wrap).pack(fill="x", pady=(2, 4))
             ttk.Frame(self.scam_content, style="Surface.TFrame", height=8).pack()
 
     # ---- switches ------------------------------------------------------------------
