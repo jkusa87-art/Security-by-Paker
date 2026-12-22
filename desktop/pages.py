@@ -789,7 +789,8 @@ class Pages:
         self.root.configure(cursor="watch")
         self.root.update_idletasks()
         try:
-            self.quarantine.add(result, next((e.detail for e in result.evidence if e.state == result.state and e.detail), ""))
+            found = next((e.detail for e in result.evidence if e.state == "detected"), "")
+            self.quarantine.add(result, found or explanation(self.tr, result))
         except QuarantineError as exc:
             self.quarantine_problem(exc)
             return
@@ -883,7 +884,7 @@ class Pages:
             target = item.target
             if target and os.path.isfile(target):
                 ttk.Button(line, text=self.tr("r_folder"), command=lambda: self.show_in_folder(target)).pack(side="right", padx=(8, 0))
-                ttk.Button(line, text=self.tr("tab_scan"), command=lambda: self.start([target])).pack(side="right", padx=(16, 0))
+                ttk.Button(line, text=self.tr("s_check"), command=lambda: self.start([target])).pack(side="right", padx=(16, 0))
             ttk.Label(line, text=safe_text(item.name)[:80], style="CardStrong.TLabel").pack(anchor="w")
             state = self.tr("t_look") + ": " + self.tr("t_" + signal) if signal else self.tr("t_ok") if item.enabled else self.tr("s_off")
             ttk.Label(line, text=state, style="Review.TLabel" if signal else "CardMuted.TLabel").pack(anchor="w")

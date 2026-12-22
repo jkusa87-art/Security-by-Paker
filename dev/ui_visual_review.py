@@ -22,7 +22,7 @@ def png_chunk(kind,data):
     return struct.pack(">I",len(data))+kind+data+struct.pack(">I",zlib.crc32(kind+data)&0xffffffff)
 
 
-def capture(root,path,expected_bg):
+def save_picture(root,path,expected_bg):
     """No desktop capture: read pixels only from the actual Tk client HWND."""
     user=ctypes.WinDLL("user32",use_last_error=True)
     gdi=ctypes.WinDLL("gdi32",use_last_error=True)
@@ -108,6 +108,11 @@ def main():
         def settle():
             root.after(80,root.quit)
             root.mainloop()
+        def capture(*args):
+            # Let queued drawing finish; the picture is for people to review.
+            root.after(900,root.quit)
+            root.mainloop()
+            save_picture(*args)
         try:
             app=App(root,automatic_setup=False);app.lang="pl";app.theme="dark";app.refresh()
             print("App constructed",flush=True)
