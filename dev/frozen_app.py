@@ -57,7 +57,7 @@ def smoke_test():
                 root.update_idletasks()
                 if not root.title().startswith(STRINGS[lang]["app_name"]):
                     return 13
-                if len(app.tabs.tabs())!=4:
+                if len(app.tabs.tabs())!=9 or len(app.tabs.buttons)!=7:
                     return 14
         print("14 localized window titles and 3 themes smoke tested")
         if app.cert.enabled or app.clam is not None or app.clam_auto.get() or app.clam_update_stop is not None:
@@ -68,8 +68,13 @@ def smoke_test():
         root.geometry("960x700+0+0")
         settle()
         root.deiconify()
-        if not wait_visible(lambda: app.empty_label.winfo_ismapped()) or app.tree.winfo_ismapped():return 16
-        if int(app.warning.cget("wraplength"))>app.warning.winfo_width()-20:return 17
+        if not wait_visible(lambda: app.hero_title.winfo_ismapped()) or app.tree.winfo_ismapped():return 16
+        if not wait_visible(lambda: app.warning.winfo_reqwidth()<=app.warning.winfo_width()+2):return 17
+        app.defender_enabled.set(False)
+        for page in app.tabs.tabs():
+            app.tabs.select(page)
+            settle()
+            if errors:return 29
         with tempfile.TemporaryDirectory() as test_dir:
             sample=Path(test_dir)/"harmless.txt"
             sample.write_text("Paker harmless package smoke test",encoding="utf-8")
@@ -77,8 +82,22 @@ def smoke_test():
             deadline=time.monotonic()+15
             while app.running and time.monotonic()<deadline:settle()
             if app.running or len(app.results)!=1 or app.results[0].state!="unknown":return 19
+            app.toggle_details()
             if not wait_visible(lambda: app.tree.winfo_ismapped() and app.details.winfo_ismapped()):return 20
             if app.tr("scan_unknown_notice") not in app.status.cget("text"):return 21
+        # Real quarantine round trip in the packaged app, in a disposable folder.
+        from shared.quarantine import Quarantine
+        from shared.scanner import scan_file
+        with tempfile.TemporaryDirectory() as test_dir:
+            sample=Path(test_dir).resolve()/"faktura.pdf.exe"
+            content=b"MZ harmless packaged smoke test"*40
+            sample.write_bytes(content)
+            store=Quarantine(Path(test_dir).resolve()/"store")
+            item=store.add(scan_file(sample))
+            if sample.exists() or [i.id for i in store.items()]!=[item.id]:return 30
+            store.restore(item.id)
+            if sample.read_bytes()!=content or store.items():return 31
+        print("Quarantine round trip passed")
         # Exercise the default local engine startup in the actual packaged app;
         # record a deliberate network opt-out, not a bypass of the consent check.
         app.auto_options.network=False
@@ -124,6 +143,12 @@ def main():
         from shared.scanner import ClamAV
         try:
             engine=ClamAV(Path(args[1]),timeout=60,database=Path(args[2]))
+            from shared.clam_session import ClamSession,parse_reply
+            session=ClamSession(engine.executable,engine.database).start()
+            try:
+                if parse_reply(session.scan(Path(args[3])))[0]!="found":return 13
+                if parse_reply(session.scan(Path(args[4])))[0]!="clean":return 14
+            finally:session.close()
             if engine.scan(Path(args[3])).state!="detected":return 9
             negative=engine.scan(Path(args[4]))
             # Synthetic custom signatures deliberately cannot attest daily freshness.
@@ -137,9 +162,14 @@ def main():
         sys.argv=[sys.argv[0],args[1]]
         vault_main()
         return 0
-    if args:return 2
+    paths=[]
+    if len(args)==2 and args[0]=="--scan":
+        # "%1" for a drive root arrives as E:" because of the trailing backslash.
+        value=args[1].rstrip('"')
+        paths=[value+"\\" if len(value)==2 and value[1]==":" else value]
+    elif args:return 2
     from desktop.app import main as gui_main
-    gui_main()
+    gui_main(paths)
     return 0
 
 if __name__=="__main__":

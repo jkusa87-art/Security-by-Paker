@@ -13,7 +13,7 @@ import threading
 import time
 from dataclasses import asdict, dataclass, field
 from collections import Counter
-from contextlib import closing
+from contextlib import closing, contextmanager, nullcontext
 from .worker_launch import worker_command, child_environment
 from .clam_database import database_status, negative_scan_status
 from .file_identity import path_stat,descriptor_stat
@@ -23,7 +23,7 @@ from .file_signals import HEADER_LIMIT, inspect_name_header
 from pathlib import Path
 from typing import Iterable, Iterator
 
-VERSION = "0.20.0-beta.1"
+VERSION = "0.21.0-beta.1"
 MAX_BYTES = 512 * 1024 * 1024
 MAX_YARA_BYTES = 16 * 1024 * 1024
 MAX_FILES = 10_000
@@ -254,9 +254,65 @@ class ClamAV:
             raise ValueError("Invalid signature directory")
         self.timeout = timeout
         self.last_database_status=database_status(self.database)
+        self._batch = False
+        self._session = None
+        self._session_db = None
+
+    @contextmanager
+    def batch(self):
+        """Load signatures once for all files scanned inside this block."""
+        if self._batch or self.database is None:
+            yield self
+            return
+        self._batch = True
+        try:
+            yield self
+        finally:
+            self._batch = False
+            session, self._session = self._session, None
+            if session is not None:
+                session.close()
+
+    def _batch_scan(self, path, stop):
+        from .clam_session import ClamSession, SessionError, STREAM_LIMIT, parse_reply
+        if Path(path).stat().st_size > STREAM_LIMIT:
+            return Evidence("ClamAV", "incomplete", "engine_size_limit")
+        for _attempt in range(2):
+            try:
+                if self._session is None:
+                    self._session_db = database_status(self.database)
+                    self._session = ClamSession(self.executable, self.database).start(stop)
+                kind, name = parse_reply(self._session.scan(path, stop))
+                break
+            except SessionError as exc:
+                cancelled(stop)
+                if self._session is None:
+                    # No usable daemon here: keep the slower one-shot engine.
+                    self._batch = False
+                    return None
+                if str(exc) == "size_limit":
+                    return Evidence("ClamAV", "incomplete", "engine_size_limit")
+                # A sample may have crashed or stalled the engine. Use a new
+                # process for the next attempt or file.
+                session, self._session = self._session, None
+                session.close()
+        else:
+            return Evidence("ClamAV", "incomplete", "engine_error", "session")
+        after = database_status(self.database)
+        self.last_database_status = after
+        if kind == "found":
+            return self.finding([name])
+        if kind == "clean":
+            reason = negative_scan_status(self._session_db, after)
+            return Evidence("ClamAV", "incomplete", reason) if reason else Evidence("ClamAV", "no_detections", "engine_no_match")
+        return Evidence("ClamAV", "incomplete", "engine_unverified")
 
     def scan(self, path: Path, stop=None):
         cancelled(stop)
+        if self._batch:
+            evidence = self._batch_scan(path, stop)
+            if evidence is not None:
+                return evidence
         before_db=database_status(self.database)
         self.last_database_status=before_db
         command = [str(self.executable), "--infected", "--alert-exceeds-max=yes",
@@ -321,20 +377,31 @@ class ClamAV:
             except ProcessLookupError: pass
 
     @staticmethod
+    def finding(findings):
+        detail = "; ".join(findings)[:300]
+        # Password-protected or oversized content was not examined. That is a
+        # coverage gap, not a suspicious file.
+        if findings and all("Encrypted" in name for name in findings):
+            return Evidence("ClamAV", "incomplete", "engine_encrypted", detail)
+        if findings and all("Limits.Exceeded" in name for name in findings):
+            return Evidence("ClamAV", "incomplete", "engine_size_limit", detail)
+        if findings and not any("Encrypted" in name or "Limits.Exceeded" in name
+                               or "Heuristics" in name or "PUA." in name for name in findings):
+            # Any EICAR result is a test, not real malware.
+            if all("eicar" in name.lower() for name in findings):
+                return Evidence("ClamAV", "test", "eicar", detail)
+            # Keep false-positive caveat in UI/docs.
+            return Evidence("ClamAV", "detected", "engine_match", detail)
+        return Evidence("ClamAV", "review", "engine_alert", detail)
+
+    @staticmethod
     def interpret(code, output):
         # Exits alone are not sufficient: encrypted/oversized archives and
         # skipped files must never be treated as clean, nor as confirmed malware.
         if code == 1:
             findings = [line.rsplit(": ", 1)[-1][:-6].strip()
                         for line in output.splitlines() if line.endswith(" FOUND")]
-            if findings and not any("Encrypted" in name or "Limits.Exceeded" in name
-                                   or "Heuristics" in name or "PUA." in name for name in findings):
-                # Any EICAR result is a test, not real malware.
-                if all("eicar" in name.lower() for name in findings):
-                    return Evidence("ClamAV", "test", "eicar", "; ".join(findings)[:300])
-                # Keep false-positive caveat in UI/docs.
-                return Evidence("ClamAV", "detected", "engine_match", "; ".join(findings)[:300])
-            return Evidence("ClamAV", "review", "engine_alert", "; ".join(findings)[:300])
+            return ClamAV.finding(findings)
         if code == 0:
             # Require one unambiguous summary and an engine reporting nonzero signatures.
             # Restrict numeric fields to bounded ASCII digits; duplicate fields fail closed.
@@ -507,6 +574,11 @@ def candidates(paths: Iterable[Path], stop=None, depth=0, budget=None) -> Iterat
 
 
 def scan_paths(paths, hashes=None, clam=None, stop=None, max_files=MAX_FILES, max_bytes=MAX_BYTES, ai_model=None, yara=None, signed_feed=None, *, max_visits=MAX_VISITS):
+    with clam.batch() if isinstance(clam, ClamAV) else nullcontext():
+        yield from _scan_paths(paths, hashes, clam, stop, max_files, max_bytes, ai_model, yara, signed_feed, max_visits)
+
+
+def _scan_paths(paths, hashes, clam, stop, max_files, max_bytes, ai_model, yara, signed_feed, max_visits):
     count = 0
     try:
         # Explicit close unwinds scandir handles when a limit or cancellation stops a walk.

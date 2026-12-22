@@ -346,8 +346,55 @@ def freshclam(args):
         return freshclam_failure(phase,exc)
 
 
+CLAMD_CONFIG = """TCPSocket {port}
+TCPAddr 127.0.0.1
+Foreground yes
+AlertEncrypted yes
+AlertExceedsMax yes
+StreamMaxLength 101M
+MaxThreads 2
+SelfCheck 0
+"""
+
+
+def daemon(args):
+    """Loopback clamd beside the selected clamscan, alive only for one scan."""
+    if os.name!="nt" or len(args)!=3 or re.fullmatch(r"[1-9][0-9]{3,4}",args[2]) is None or int(args[2])>65535:
+        return 2
+    try:
+        scanner=local_path(args[0])
+        if scanner.name.lower()!="clamscan.exe":
+            return 2
+        exe=local_path(str(scanner.parent/"clamd.exe"))
+        database=local_path(args[1],directory=True)
+        job=windows_job()
+        root=local_path(os.environ["SystemRoot"],directory=True)
+        env=os.environ.copy()
+        for key in list(env):
+            if key.upper().startswith(("_PYI_","PYINSTALLER_")) or key.upper() in ("CVD_CERTS_DIR","CLAMAV_CVD_CERTS_DIR"):
+                env.pop(key,None)
+        env["PATH"]=os.pathsep.join(map(str,(root/"System32",root,exe.parent)))
+        env["LC_ALL"]=env["LANG"]="C"
+        local=local_path(os.environ["LOCALAPPDATA"],directory=True)
+        base=local/"Security-by-Paker"
+        base.mkdir(exist_ok=True)
+        # One fixed small file, rewritten each time: a killed worker leaves no litter.
+        config=local_path(str(base),directory=True)/"clamd-session.conf"
+        if os.path.lexists(config):
+            local_path(str(config))
+        config.write_text(CLAMD_CONFIG.format(port=int(args[2])),encoding="ascii")
+        return subprocess.run([str(exe),"--config-file="+str(config),"--datadir="+str(database)],
+                              cwd=str(exe.parent),env=env,shell=False,stdin=subprocess.DEVNULL,
+                              stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL,close_fds=True,
+                              creationflags=subprocess.CREATE_NO_WINDOW).returncode
+    except (OSError,ValueError,KeyError):
+        return 2
+
+
 def main(args=None):
     args=sys.argv[1:] if args is None else args
+    if len(args)==4 and args[0]=="daemon":
+        return daemon(args[1:])
     if len(args)==3 and args[0]=="freshclam":
         return freshclam(args[1:])
     if os.name!="nt" or len(args)!=3:

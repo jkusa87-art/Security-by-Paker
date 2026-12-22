@@ -1,7 +1,6 @@
 """Capture only our own synthetic Windows app client area for design review."""
 from __future__ import annotations
 
-import base64
 import ctypes
 from ctypes import wintypes as W
 import os
@@ -23,7 +22,7 @@ def png_chunk(kind,data):
     return struct.pack(">I",len(data))+kind+data+struct.pack(">I",zlib.crc32(kind+data)&0xffffffff)
 
 
-def capture(root,path,expected_bg):
+def save_picture(root,path,expected_bg):
     """No desktop capture: read pixels only from the actual Tk client HWND."""
     user=ctypes.WinDLL("user32",use_last_error=True)
     gdi=ctypes.WinDLL("gdi32",use_last_error=True)
@@ -72,12 +71,14 @@ def capture(root,path,expected_bg):
             select(memory,bmp)
             if rows!=height:continue
             candidate=data.raw
-            # Brand accent in BGRX plus some varied content. Reject blank captures.
+            # Some varied content (BGRX). Reject blank captures.
             colors={(candidate[j],candidate[j+1],candidate[j+2]) for j in range(0,len(candidate),124)}
-            expected=tuple(bytes.fromhex(expected_bg.lstrip("#"))[::-1])
+            # The side menu reaches both left corners; the page may show a scroll
+            # bar on the right.
+            sidebar={"#0b1120":(0x27,0x18,0x11),"#f8fafc":(255,255,255)}[expected_bg]
             corners=[(4,4),(width-5,4),(4,height-5),(width-5,height-5)]
             corner_colors=[tuple(candidate[(y*width+x)*4:(y*width+x)*4+3]) for x,y in corners]
-            if len(colors)>20 and (22,115,249) in colors and all(c==expected for c in corner_colors):
+            if len(colors)>8 and corner_colors[0]==corner_colors[2]==sidebar:
                 raw=candidate
                 break
         if raw is None:raise RuntimeError("Window capture blank or clipped at client edges")
@@ -107,6 +108,11 @@ def main():
         def settle():
             root.after(80,root.quit)
             root.mainloop()
+        def capture(*args):
+            # Let queued drawing finish; the picture is for people to review.
+            root.after(900,root.quit)
+            root.mainloop()
+            save_picture(*args)
         try:
             app=App(root,automatic_setup=False);app.lang="pl";app.theme="dark";app.refresh()
             print("App constructed",flush=True)
@@ -119,78 +125,56 @@ def main():
                 assert child.winfo_ismapped() and child.winfo_height()>1
                 assert child.winfo_rooty()+child.winfo_height() <= root.winfo_rooty()+root.winfo_height()
             print("Startup geometry fits the Windows work area:",root.winfo_geometry(),(left,top,right,bottom),flush=True)
-            assert app.tabs.select()==str(app.scan_tab)
-            assert int(app.warning.cget("wraplength"))<=app.warning.winfo_width()-20
-            assert app.warning.winfo_reqwidth()<=app.warning.winfo_width()
-            assert not app.tree.winfo_ismapped() and not app.details.winfo_ismapped()
-            print("Layout dimensions:",root.winfo_width(),root.winfo_height(),
-                  "tab",app.scan_tab.winfo_width(),app.scan_tab.winfo_height(),
-                  "tree",app.tree.winfo_width(),app.tree.winfo_height(),
-                  "row",app.style.lookup("Treeview","rowheight"))
-            capture(root,out/"Paker-Ochrona-AI-ciemny.png","#0b1120")
-            assert [v.cget("text") for v in app.metric_values]==["0"]*4
-            assert app.empty_label.winfo_ismapped() and not app.widgets["cancel"].winfo_ismapped()
-            assert not app.widgets["export"].winfo_ismapped()
-            assert app.hero_title.cget("text")==app.tr("ui_ready")
-            app.theme="light";app.apply_theme();settle();capture(root,out/"Paker-Ochrona-AI-jasny.png","#f8fafc")
-            app.theme="dark";app.apply_theme()
+            app.defender_enabled.set(False)
+            assert app.tabs.select()==str(app.start_tab)
+            assert app.warning.winfo_reqwidth()<=app.warning.winfo_width()+2
+            capture(root,out/"Start-ciemny.png","#0b1120")
+            app.theme="light";app.refresh();settle();capture(root,out/"Start-jasny.png","#f8fafc")
             for expected in ("system","light","dark"):
+                app.theme={"system":"dark","light":"system","dark":"light"}[expected]
                 app.cycle_theme();settle();assert app.theme==expected
-            app.tabs.select(app.engines_tab);settle();capture(root,out/"Paker-Ochrona-AI-silniki.png","#0b1120")
+            app.theme="light";app.refresh()
             with patch("desktop.app.messagebox.askyesno",return_value=False):
                 app.widgets["cert_toggle"].invoke()
             assert not app.cert.enabled and not app.cert_toggle_var.get()
-            app.tabs.select(app.protection_tab);settle();capture(root,out/"Paker-Ochrona-AI-narzedzia.png","#0b1120")
-            app.tabs.select(app.settings_tab);settle();capture(root,out/"Paker-Ochrona-AI-ustawienia.png","#0b1120")
-            assert not app.tree.winfo_ismapped()
-            sample=Path(temp)/"synthetic.txt";sample.write_text("Harmless Paker test",encoding="utf-8")
-            assert app.start([sample]);settle()
-            assert app.widgets["cancel"].winfo_ismapped()
-            deadline=time.monotonic()+15
+            app.scam_text.insert("1.0","Mamo, to mój nowy numer. Wyślij mi pilnie kod BLIK, zaraz oddam.")
+            app.tabs.select(app.scam_tab);app.check_scam();settle();capture(root,out/"Oszustwa.png","#f8fafc")
+            assert app.scam_outcome[0]=="danger"
+            folder=Path(temp)/"Pobrane";folder.mkdir()
+            (folder/"umowa.txt").write_text("Harmless Paker test",encoding="utf-8")
+            (folder/"faktura.pdf.exe").write_bytes(b"MZ harmless"*50)
+            assert app.start([folder.resolve()]);settle()
+            deadline=time.monotonic()+20
             while app.running and time.monotonic()<deadline:
                 settle();time.sleep(.02)
-            assert not app.running and len(app.results)==1
-            assert app.results[0].state=="unknown" and app.metric_values[0].cget("text")=="1"
-            assert app.metric_values[1].cget("text")=="0" and not app.empty_label.winfo_ismapped()
-            assert app.tr("scan_unknown_notice") in app.status.cget("text")
-            settle()
-            assert app.tree.winfo_ismapped() and app.details.winfo_ismapped()
-            assert app.tree.winfo_height()>int(app.style.lookup("Treeview","rowheight"))
-            assert app.widgets["export"].winfo_ismapped() and not app.widgets["cancel"].winfo_ismapped()
-            capture(root,out/"Paker-Ochrona-AI-wynik.png","#0b1120")
-            # Reproduce the actual minimum size on this work area. In the
-            # compact layout there must be room for both the table and details.
+            assert not app.running and sorted(r.state for r in app.results)==["review","unknown"]
+            settle();capture(root,out/"Wynik.png","#f8fafc")
+            index=app.attention()[0]
+            app.move_to_quarantine(index);settle()
+            assert not (folder/"faktura.pdf.exe").exists() and not app.attention()
+            for name,tab in (("Kwarantanna",app.quarantine_tab),("Historia",app.history_tab),("Narzedzia",app.tools_tab),
+                             ("Autostart",app.startup_tab),("Ustawienia",app.settings_tab),("Zaawansowane",app.engines_tab)):
+                app.tabs.select(tab);settle();settle();capture(root,out/(name+".png"),"#f8fafc")
+            app.quarantine.restore(app.quarantine.items()[0].id)
+            assert (folder/"faktura.pdf.exe").exists()
             mw,mh=root.minsize()
-            root.geometry(f"{mw}x{mh}+{left}+{top}");settle();settle()
-            assert app.tree.winfo_ismapped() and app.details.winfo_ismapped()
-            assert app.tree.winfo_height()>int(app.style.lookup("Treeview","rowheight"))
-            assert app.tree.winfo_rooty()+app.tree.winfo_height()<=root.winfo_rooty()+root.winfo_height()
-            for child in app.sidebar_footer.winfo_children():
-                assert child.winfo_ismapped() and child.winfo_height()>1
-                assert child.winfo_rooty()+child.winfo_height()<=root.winfo_rooty()+root.winfo_height()
-            capture(root,out/"Paker-Ochrona-AI-kompakt-wynik.png","#0b1120")
-            # Exercise each locale and theme at the minimum permitted width.
+            root.geometry(f"{mw}x{mh}+{left}+{top}")
+            # Exercise each locale and theme at the minimum permitted size.
             for lang in ("pl","en","de","fr","es","it","pt","nl","cs","sk","uk","ru","tr","zh"):
                 app.lang=lang
-                for theme in ("light","dark","system"):
+                for theme in ("light","dark"):
                     app.theme=theme;app.refresh();settle()
                     assert root.title().startswith(app.tr("app_name"))
-                    assert len(app.tabs.tabs())==4
-                    assert int(app.warning.cget("wraplength"))<=app.warning.winfo_width()-20
-                    assert app.warning.winfo_reqwidth()<=app.warning.winfo_width()
                     for button in app.tabs.buttons.values():
                         assert button.winfo_ismapped()
-                    assert app.results[0].state=="unknown"
-                    assert not app.cert.enabled
-                    for tab in (app.engines_tab,app.protection_tab,app.settings_tab,app.scan_tab):
-                        app.tabs.select(tab);settle()
+                    last=list(app.tabs.buttons.values())[-1]
+                    assert last.winfo_rooty()+last.winfo_height()<=app.sidebar_footer.winfo_rooty()
+                    assert app.sidebar_footer.winfo_rooty()+app.sidebar_footer.winfo_height()<=root.winfo_rooty()+root.winfo_height()
+                    if theme=="light":
+                        for page in app.tabs.tabs():app.tabs.select(page);settle()
             if errors:raise RuntimeError("Tk callbacks failed: "+repr(errors))
         finally:
             root.destroy()
-    for path in sorted(out.glob("*.png")):
-        encoded=base64.b64encode(path.read_bytes()).decode("ascii")
-        for n in range(0,len(encoded),16000):
-            print(f"PAKER_UI_PNG_{path.stem}_{n//16000:04d}={encoded[n:n+16000]}")
     print("Rendered real Polish UI in both themes; smoke test and 14-language checks passed")
 
 

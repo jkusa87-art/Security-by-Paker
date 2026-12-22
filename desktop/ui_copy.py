@@ -54,3 +54,7 @@ for _lang, _strings in UI_STRINGS.items():
 
 for _lang, _strings in UI_STRINGS.items():
     _strings["ui_closing"] = "Zamykanie programu — proszę czekać…" if _lang == "pl" else "Closing application — please wait…"
+
+from .pages_copy import PAGES as _PAGES
+for _lang, _labels in _PAGES.items():
+    UI_STRINGS[_lang].update(_labels)

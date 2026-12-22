@@ -1,7 +1,10 @@
 """Desktop appearance aligned with the PakerSoft website design tokens."""
+import base64
 from dataclasses import dataclass
 import math
+import struct
 import tkinter as tk
+import zlib
 from tkinter import ttk
 
 
@@ -144,48 +147,44 @@ def blend(a, b, ratio):
                          for i in (1,3,5))
 
 
-class RoundedCard(ttk.Frame):
-    """Rounded panel drawn behind ordinary native controls (no image theme)."""
-    def __init__(self,parent,**kwargs):
-        super().__init__(parent,style="RoundCard.TFrame",**kwargs)
-        self.colors=LIGHT
-        self.back=tk.Canvas(self,bd=0,highlightthickness=0,takefocus=False)
-        self.back.place(x=0,y=0,relwidth=1,relheight=1,bordermode="outside")
-        self.back.tk.call("lower",self.back._w)
-        self.back.bind("<Configure>",self.render)
-        self.last_render=None
+def _png(w,h,pixel,stretch=(0,0)):
+    """RGBA PNG from pixel(x,y)->(r,g,b,alpha 0..1). Used for smooth small art.
 
-    def apply(self,p):
-        self.colors=p
-        self.render()
-
-    def render(self,_event=None):
-        p=self.colors
-        w,h=self.back.winfo_width(),self.back.winfo_height()
-        if (w,h,p)==self.last_render:return
-        self.last_render=(w,h,p)
-        self.back.configure(bg=p.bg)
-        self.back.delete("all")
-        if min(w,h)<4:return
-        r=min(12,w//2,h//2)
-        points=(r,1,w-r,1,w-1,1,w-1,r,w-1,h-r,w-1,h-1,w-r,h-1,r,h-1,1,h-1,1,h-r,1,r,1,1)
-        self.back.create_polygon(points,smooth=True,splinesteps=20,fill=p.card,outline=p.line,width=1)
-
-
-def _paint_raster(image,w,h,pixel):
-    image.configure(width=w,height=h)
-    image.blank()
+    stretch repeats the middle column and row. Tk paints a panel by tiling the
+    middle of its image, so a small middle would need thousands of copies.
+    """
+    rows=[]
     for y in range(h):
-        run=[]
-        start=0
-        for x in range(w+1):
-            color=pixel(x,y) if x<w else None
-            if color:
-                if not run:start=x
-                run.append(color)
-            elif run:
-                image.put("{"+" ".join(run)+"}",(start,y))
-                run=[]
+        row=[]
+        for x in range(w):
+            r,g,b,a=pixel(x,y)
+            row.append(bytes((r,g,b,round(max(0,min(1,a))*255))))
+        row[w//2]*=1+stretch[0]
+        rows.append(b"\0"+b"".join(row))
+    rows[h//2:h//2+1]=[rows[h//2]]*(1+stretch[1])
+    w,h=w+stretch[0],h+stretch[1]
+    def chunk(kind,data):
+        return struct.pack(">I",len(data))+kind+data+struct.pack(">I",zlib.crc32(kind+data)&0xffffffff)
+    return base64.b64encode(b"\x89PNG\r\n\x1a\n"+chunk(b"IHDR",struct.pack(">IIBBBBB",w,h,8,6,0,0,0))
+                            +chunk(b"IDAT",zlib.compress(b"".join(rows)))+chunk(b"IEND",b""))
+
+
+def _rgb(value):
+    return tuple(int(value[i:i+2],16) for i in (1,3,5))
+
+
+def rounded_png(size,radius,fill,line,width=1.0,stretch=(0,0)):
+    """Nine-slice source: an antialiased rounded rectangle with an outline."""
+    inner,outer=_rgb(fill),_rgb(line)
+    c=size/2
+    def pixel(x,y):
+        dx=max(abs(x+.5-c)-(c-radius),0)
+        dy=max(abs(y+.5-c)-(c-radius),0)
+        edge=radius-math.hypot(dx,dy)              # distance inside the border
+        cover=max(0,min(1,edge+.5))
+        mix=max(0,min(1,edge-width+.5))
+        return (*(round(o*(1-mix)+i*mix) for i,o in zip(inner,outer)),cover)
+    return _png(size,size,pixel,stretch)
 
 
 def _distance(px,py,x1,y1,x2,y2):
@@ -194,14 +193,31 @@ def _distance(px,py,x1,y1,x2,y2):
     return math.hypot(px-x1-t*dx,py-y1-t*dy)
 
 
+class RoundedCard(ttk.Frame):
+    """Rounded panel. tone: line (neutral), danger or review."""
+    STYLES={"line":"Face.TFrame","danger":"FaceDanger.TFrame","review":"FaceReview.TFrame"}
+    def __init__(self,parent,tone="line",**kwargs):
+        super().__init__(parent,style=self.STYLES[tone],**kwargs)
+
+
+def _circle(cx,cy,r,start=0,end=360,step=30):
+    return tuple((cx+r*math.cos(math.radians(a)),cy+r*math.sin(math.radians(a))) for a in range(start,end+1,step))
+
+
 class ControlArt:
-    """Small raster images on native ttk controls, independent of panel geometry."""
-    PATHS=(
-        (((4,5),(10,2),(16,5),(15,12),(10,17),(5,12),(4,5)),),
-        (((2,6),(10,2),(18,6),(10,10),(2,6)),((2,10),(10,14),(18,10)),((2,14),(10,18),(18,14))),
-        (((3,17),(5,19),(13,11),(17,11),(19,7),(15,9),(12,6),(14,2),(10,4),(9,9),(3,17)),),
-        (((10,1),(12,4),(15,3),(16,6),(19,8),(17,11),(18,14),(14,15),(12,19),(9,17),(6,18),(5,15),(2,12),(4,9),(2,6),(6,5),(7,2),(10,1)),),
-    )
+    """Images for native ttk controls: icons, switches, buttons and cards.
+
+    Images keep their names, so a theme change only replaces their pixels.
+    """
+    ICONS={
+        "start":(((2,10),(10,3),(18,10)),((4.5,8.5),(4.5,17),(15.5,17),(15.5,8.5))),
+        "scan":(_circle(8.5,8.5,5.5),((12.6,12.6),(17.5,17.5))),
+        "scam":(((3,4),(17,4),(17,14),(10,14),(6,17.5),(6,14),(3,14),(3,4)),((10,6.5),(10,9)),((10,11.4),(10,11.5))),
+        "quarantine":(((2.5,4),(17.5,4),(17.5,8),(2.5,8),(2.5,4)),((4,8),(4,17),(16,17),(16,8)),((8,11.5),(12,11.5))),
+        "history":(_circle(10,10,7.5),((10,5.5),(10,10),(13,12))),
+        "tools":(((3,17),(5,19),(13,11),(17,11),(19,7),(15,9),(12,6),(14,2),(10,4),(9,9),(3,17)),),
+        "settings":(((3,5.5),(17,5.5)),((3,14.5),(17,14.5)),_circle(7,5.5,2.2),_circle(13,14.5,2.2)),
+    }
 
     def __init__(self,root,style):
         self.root,self.style=root,style
@@ -213,58 +229,128 @@ class ControlArt:
         if name not in self.images:self.images[name]=tk.PhotoImage(master=self.root)
         return self.images[name]
 
-    def nav(self,index,active):
-        return self.image("navIcon"+str(index)+("on" if active else "off"))
+    def nav(self,name,active):
+        return self.image("nav-"+name+("-on" if active else "-off"))
 
     def toggle_spec(self):
         return (str(self.image("toggleOff")),"disabled selected",str(self.image("toggleOnDisabled")),
                 "disabled",str(self.image("toggleOffDisabled")),"selected",str(self.image("toggleOn")))
 
+    def shield(self,color,back,mark):
+        """Status badge: tinted disc, solid shield, white mark (check, !, or arrow)."""
+        name="shield"+color+back+mark
+        image=self.image(name)
+        if not image.width():
+            outline=((36,17),(52,23),(52,36),(48,46),(36,54),(24,46),(20,36),(20,23),(36,17))
+            marks={"check":(((29,36),(34.5,41.5),(43.5,30.5)),),"alert":(((36,27),(36,37)),((36,43.6),(36,43.7))),
+                   "down":(((36,27),(36,41)),((30.5,36),(36,41.5),(41.5,36))),"scan":(((30,36),(42,36)),((36,30),(36,42)))}[mark]
+            lines=[(a,b) for path in marks for a,b in zip(path,path[1:])]
+            edges=list(zip(outline,outline[1:]))
+            disc=_rgb(blend(back,color,.14));solid=_rgb(color)
+            def pixel(px,py):
+                x,y=px+.5,py+.5
+                inside=False
+                for (x1,y1),(x2,y2) in edges:
+                    if (y1>y)!=(y2>y) and x<(x2-x1)*(y-y1)/(y2-y1)+x1:inside=not inside
+                near=min(_distance(x,y,*a,*b) for a,b in edges)
+                s=max(0,min(1,(near if inside else -near)+1.5))
+                m=max(0,min(1,2.4-min(_distance(x,y,*a,*b) for a,b in lines)))
+                c=[d*(1-s)+v*s for d,v in zip(disc,solid)]
+                c=[v*(1-m*s)+255*m*s for v in c]
+                return (*map(round,c),max(0,min(1,36.5-math.hypot(x-36,y-36))))
+            image.configure(data=_png(72,72,pixel))
+        return image
+
+    def _icon(self,name,color):
+        rgb=_rgb(color)
+        lines=[(a,b) for path in self.ICONS[name] for a,b in zip(path,path[1:])]
+        def pixel(x,y):
+            return (*rgb,1.35-min(_distance(x+.5,y+.5,*a,*b) for a,b in lines))
+        return _png(20,20,pixel)
+
+    def _faces(self,p):
+        """style -> state -> (fill, outline). The empty state is the normal look."""
+        soft=blend(p.card,p.edge,.10)
+        off=blend(p.card,p.edge,.12)
+        plain={"":(p.card,blend(p.card,p.edge,.75)),"disabled":(p.card,p.line),"active":(soft,p.edge),"focus":(p.card,p.brand)}
+        return {
+            "Plain":plain,
+            "Accent":{"":(p.brand,p.brand),"disabled":(off,off),"active":(p.hover,p.hover),"focus":(p.brand,p.ink)},
+            "Dark":{"":(p.ink,p.ink),"disabled":(off,off),"active":(blend(p.ink,p.card,.18),)*2,"focus":(p.ink,p.brand)},
+            "Quiet":{"":(p.card,p.card),"active":(soft,soft),"focus":(p.card,p.brand)},
+            "Nav":{"":(p.card,p.card),"active":(soft,soft),"focus":(p.card,p.brand)},
+            "NavActive":{"":(p.warm,p.warm),"focus":(p.warm,p.brand)},
+        }
+
+    def _element(self,element,states,border):
+        spec=[(state,self.image(element+"-"+state)) for state in ("disabled","active","focus") if state in states]
+        self.style.element_create(element,"image",self.image(element+"-"),*spec,border=border,sticky="nsew",width=2*border+4,height=2*border+4)
+
     def apply(self,p):
         if p==self.current:return
         self.current=p
-        for i,paths in enumerate(self.PATHS):
-            for active in (False,True):
-                ink=p.on_brand if active else p.muted
-                lines=[(a,b) for path in paths for a,b in zip(path,path[1:])]
-                def pixel(x,y):
-                    if any(_distance(x,y,*a,*b)<.9 for a,b in lines):return ink
-                    if i==3 and abs(math.hypot(x-10,y-10)-3)<.8:return ink
-                    return None
-                _paint_raster(self.nav(i,active),20,20,pixel)
+        for name in self.ICONS:
+            self.nav(name,False).configure(data=self._icon(name,p.muted))
+            self.nav(name,True).configure(data=self._icon(name,p.notice))
         for key,selected,disabled in (("toggleOff",False,False),("toggleOn",True,False),
                                      ("toggleOffDisabled",False,True),("toggleOnDisabled",True,True)):
-            track=p.success if selected else p.edge
-            if disabled:track=blend(track,p.card,.6)
-            def pixel(x,y):
-                if math.hypot(x-(24 if selected else 9),y-9.5)<=6.8:return p.card if selected else p.ink
-                if math.hypot(max(9-x,x-24,0),y-9.5)<=9.5:return track
-                return None
-            _paint_raster(self.image(key),34,20,pixel)
-        # Native checkbutton label accepts the state-dependent image and retains focus.
+            track=_rgb(blend(p.success if selected else p.edge,p.card,.55 if disabled else 0))
+            def pixel(x,y,cx=26 if selected else 10):
+                x,y=x+.5,y+.5
+                knob=max(0,min(1,7.5-math.hypot(x-cx,y-10)))
+                cover=10-math.hypot(max(10-x,x-26,0),y-10)
+                return (*(round(t*(1-knob)+255*knob) for t in track),cover)
+            self.image(key).configure(data=_png(44,20,pixel))   # 8 px gap before the label
+        faces=self._faces(p)
+        for name,states in faces.items():
+            for state,(fill,line) in states.items():
+                self.image("Face"+name+"-"+state).configure(data=rounded_png(28,9,fill,line,1.6 if state=="focus" else 1,(180,30)))
+        cards={"FaceLine":p.line,"FaceDangerCard":p.danger,"FaceReviewCard":p.review}
+        for name,line in cards.items():
+            self.image(name+"-").configure(data=rounded_png(36,14,p.card,line,1,(1200,400)))
         if not self.built:
+            self.built=True
+            for name,states in faces.items():self._element("Face"+name,states,10)
+            for name in cards:self._element(name,{},15)
+            self.style.layout("TEntry",[("FacePlain",{"sticky":"nsew","children":[
+                ("Entry.padding",{"sticky":"nsew","children":[("Entry.textarea",{"sticky":"nsew"})]})]})])
+            self.style.layout("Field.TFrame",[("FacePlain",{"sticky":"nsew"})])
+            content=[("Button.padding",{"sticky":"nsew","children":[("Button.label",{"sticky":"nsew"})]})]
+            for style,face in (("TButton","Plain"),("CardButton.TButton","Plain"),("Header.TButton","Plain"),
+                               ("Accent.TButton","Accent"),("Dark.TButton","Dark"),("Link.TButton","Quiet"),
+                               ("Nav.TButton","Nav"),("NavActive.TButton","NavActive")):
+                self.style.layout(style,[("Face"+face,{"sticky":"nsew","children":content})])
+            for style,face in (("Face.TFrame","FaceLine"),("FaceDanger.TFrame","FaceDangerCard"),
+                               ("FaceReview.TFrame","FaceReviewCard")):
+                self.style.layout(style,[(face,{"sticky":"nsew"})])
+            # Native checkbutton label accepts the state-dependent image and retains focus.
             self.style.layout("Card.TCheckbutton",[("Checkbutton.padding",{"sticky":"nsew","children":[
                 ("Checkbutton.focus",{"sticky":"w","children":[("Checkbutton.label",{"sticky":"w"})]})
             ]})])
-            self.built=True
 
 
 class SidebarPages(ttk.Frame):
-    """Four persistent pages with a Notebook-compatible navigation surface."""
+    """Persistent pages with a Notebook-compatible navigation surface."""
     def __init__(self,parent,sidebar,art):
         super().__init__(parent)
         self.sidebar=sidebar
         self.art=art
         self.pages=[]
+        self.icons={}
         self.buttons={}
         self.selected=None
         self.rowconfigure(0,weight=1)
         self.columnconfigure(0,weight=1)
 
-    def add(self,page):
+    def add(self,page,icon=None,parent=None):
+        """Without an icon the page has no button of its own and marks parent."""
         self.pages.append(page)
-        button=ttk.Button(self.sidebar,style="Nav.TButton",command=lambda:self.select(page),compound="left",image=self.art.nav(len(self.pages)-1,False))
-        button.pack(fill="x",pady=3)
+        if icon is None:
+            self.icons[str(page)]=parent
+            return
+        self.icons[str(page)]=icon
+        button=ttk.Button(self.sidebar,style="Nav.TButton",command=lambda:self.select(page),compound="left",image=self.art.nav(icon,False))
+        button.pack(fill="x",pady=2)
         self.buttons[str(page)]=button
         button.bind("<Down>",lambda e:self.move(1))
         button.bind("<Up>",lambda e:self.move(-1))
@@ -282,32 +368,74 @@ class SidebarPages(ttk.Frame):
         if self.selected is not None:self.selected.grid_remove()
         self.selected=page
         page.grid(row=0,column=0,sticky="nsew")
-        for i,p in enumerate(self.pages):
-            self.buttons[str(p)].configure(style="NavActive.TButton" if p==page else "Nav.TButton",image=self.art.nav(i,p==page))
+        current=str(page) if str(page) in self.buttons else str(self.icons[str(page)])
+        for name,button in self.buttons.items():
+            on=name==current
+            button.configure(style="NavActive.TButton" if on else "Nav.TButton",image=self.art.nav(self.icons[name],on))
         self.event_generate("<<PageChanged>>")
 
     def move(self,step):
-        self.select(self.pages[(self.pages.index(self.selected)+step)%len(self.pages)])
-        self.buttons[str(self.selected)].focus_set()
+        names=list(self.buttons)
+        current=str(self.selected) if str(self.selected) in names else str(self.icons[str(self.selected)])
+        target=names[(names.index(current)+step)%len(names)]
+        self.select(target)
+        self.buttons[target].focus_set()
         return "break"
 
 
-def draw_icon(canvas,name,color,bg):
-    """Small vector strokes on Tk canvas, not external assets."""
-    canvas.delete("all")
-    canvas.configure(bg=bg)
-    if name=="shield":
-        canvas.create_polygon(16,3,27,8,26,18,23,24,16,29,9,24,6,18,5,8,
-                              outline=color,fill="",width=2,joinstyle="round")
-    elif name=="layers":
-        for y in (8,15,22):
-            canvas.create_line(5,y,16,y-5,27,y,16,y+5,5,y,fill=color,width=2,joinstyle="round")
-    elif name=="tools":
-        canvas.create_line(7,26,21,12,fill=color,width=3,capstyle="round")
-        canvas.create_arc(15,3,29,17,start=40,extent=280,style="arc",outline=color,width=2)
-    elif name=="gear":
-        canvas.create_oval(8,8,24,24,outline=color,width=2)
-        canvas.create_oval(13,13,19,19,outline=color,width=2)
-        for a in range(0,360,45):
-            t=math.radians(a)
-            canvas.create_line(16+10*math.cos(t),16+10*math.sin(t),16+13*math.cos(t),16+13*math.sin(t),fill=color,width=2)
+class ScrollPage(ttk.Frame):
+    """Vertically scrollable page; the bar appears only when it is needed."""
+    def __init__(self,parent):
+        super().__init__(parent)
+        self.canvas=tk.Canvas(self,highlightthickness=0,bd=0)
+        self.bar=ttk.Scrollbar(self,orient="vertical",command=self.canvas.yview)
+        self.canvas.pack(side="left",fill="both",expand=True)
+        self.canvas.configure(yscrollcommand=self._moved)
+        self.body=ttk.Frame(self.canvas)
+        # A fixed width from the start: a page that was never shown would
+        # otherwise follow its own text, which wraps to the page, endlessly.
+        self.window=self.canvas.create_window(0,0,anchor="nw",window=self.body,width=700)
+        self.canvas.bind("<Configure>",self._resize)
+        self.body.bind("<Configure>",self._resize)
+        self.needed=False
+
+    def _resize(self,_event=None):
+        width,height=self.canvas.winfo_width(),self.canvas.winfo_height()
+        if width<10:return
+        self.canvas.itemconfigure(self.window,width=width)
+        need=self.body.winfo_reqheight()
+        self.canvas.configure(scrollregion=(0,0,width,max(need,height)))
+        needed=need>height+1
+        if needed!=self.needed:
+            self.needed=needed
+            # Over the page's right margin: showing the bar must not change the
+            # width, or text could wrap, fit again and flicker without end.
+            if needed:self.bar.place(relx=1,rely=0,relheight=1,anchor="ne")
+            else:
+                self.bar.place_forget()
+                self.canvas.yview_moveto(0)
+
+    def _moved(self,first,last):
+        self.bar.set(first,last)
+
+    def wheel(self,event):
+        if self.needed:
+            self.canvas.yview_scroll(-2 if event.num==4 or event.delta>0 else 2,"units")
+            return "break"
+        return None
+
+    def bind_wheel(self,widget=None):
+        """Bind this page's own children only, never other windows."""
+        widget=widget or self
+        if not isinstance(widget,(tk.Text,ttk.Treeview,ttk.Combobox)):
+            for name in ("<MouseWheel>","<Button-4>","<Button-5>"):widget.bind(name,self.wheel)
+        for child in widget.winfo_children():self.bind_wheel(child)
+
+
+def fill_wrap(label,margin=4,minimum=120):
+    """Keep a label's line length equal to the width it is actually given."""
+    def fit(event):
+        width=max(minimum,event.width-margin)
+        if int(str(label.cget("wraplength")) or 0)!=width:label.configure(wraplength=width)
+    label.bind("<Configure>",fit)
+    return label

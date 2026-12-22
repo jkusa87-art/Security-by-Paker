@@ -13,7 +13,7 @@ def main():
         from shared.yara_worker import main as yara_main
         yara_main()
         return 0
-    if mode=="clam" and len(sys.argv)==4:
+    if mode=="clam" and (len(sys.argv)==4 or len(sys.argv)==5 and sys.argv[1]=="daemon"):
         from shared.clam_worker import main as clam_main
         return clam_main(sys.argv[1:])
     return 2
