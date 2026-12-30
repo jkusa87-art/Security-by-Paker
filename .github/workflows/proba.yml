@@ -2,12 +2,6 @@ name: Proba blokady stron
 on: { push: { branches: [diag/blokada-stron] } }
 permissions: { contents: read }
 jobs:
-  pomiar:
-    runs-on: ubuntu-latest
-    timeout-minutes: 20
-    steps:
-      - uses: actions/checkout@v4
-      - run: pip install -q dnspython && python dev/proba_dns.py
   windows:
     runs-on: windows-2022
     timeout-minutes: 15
