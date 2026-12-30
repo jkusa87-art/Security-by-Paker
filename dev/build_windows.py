@@ -215,12 +215,14 @@ def assert_registered(key, directory, suffix):
     assert data["UninstallString"] == f'"{directory / "Uninstall.exe"}"'
 
 
-def await_uninstalled(key, directory, sentinel):
+def await_uninstalled(key, directory, sentinel, seconds=10):
     import time
-    for _ in range(50):
+    start = time.monotonic()
+    while time.monotonic() - start < seconds:
         if not (directory / "AI-Security-by-Paker.exe").exists() and not (directory / "Uninstall.exe").exists() and registry_install(key) is None:
             break
         time.sleep(.2)
+    print(f"Uninstall finished or gave up after {time.monotonic() - start:.1f} s", flush=True)
     assert not (directory / "AI-Security-by-Paker.exe").exists()
     assert not (directory / "Uninstall.exe").exists()
     assert registry_install(key) is None, "Uninstall registration remained"
@@ -296,7 +298,8 @@ def candidate_identity_smoke(makensis, preview):
         assert site_guard.switch(True) is None and site_guard.state() == "on", "Site blocking did not start"
         run(release_dir / "Uninstall.exe", "/S", timeout=150)
         # NSIS continues from a temporary copy, so the rule is checked once it has finished.
-        await_uninstalled(RELEASE_KEY, release_dir, release_note)
+        # Removing the rule starts PowerShell first, which takes longer than deleting the files.
+        await_uninstalled(RELEASE_KEY, release_dir, release_note, seconds=120)
         assert site_guard.state() == "off", "Uninstall left the site blocking rule"
         assert_registered(PREVIEW_KEY, preview_dir, " (Preview)")
         assert (preview_dir / "AI-Security-by-Paker.exe").is_file()
