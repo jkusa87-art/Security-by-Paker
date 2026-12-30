@@ -11,7 +11,7 @@ import sys
 import tempfile
 
 ROOT=Path(__file__).resolve().parents[1]
-VERSION="0.23.1-beta.1"
+VERSION="0.24.0-beta.1"
 
 def run(*args,timeout=600,env=None):
     subprocess.run([str(x) for x in args],cwd=ROOT,check=True,timeout=timeout,env=env)
@@ -289,7 +289,12 @@ def candidate_identity_smoke(makensis, preview):
         assert snapshot(preview_dir) == p_before
         preview_note = preview_dir / "user-note.txt"; preview_note.write_text("harmless")
         release_note = release_dir / "user-note.txt"; release_note.write_text("harmless")
+        # The scam site rule is switched on for real, then the uninstaller must remove it.
+        from shared import site_guard
+        assert site_guard.state() == "off", site_guard.state()
+        assert site_guard.switch(True) is None and site_guard.state() == "on", "Site blocking did not start"
         run(release_dir / "Uninstall.exe", "/S", timeout=150)
+        assert site_guard.state() == "off", "Uninstall left the site blocking rule"
         await_uninstalled(RELEASE_KEY, release_dir, release_note)
         assert_registered(PREVIEW_KEY, preview_dir, " (Preview)")
         assert (preview_dir / "AI-Security-by-Paker.exe").is_file()

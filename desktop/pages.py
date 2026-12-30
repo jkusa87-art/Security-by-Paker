@@ -223,7 +223,7 @@ class Pages:
         rows.columnconfigure(0, weight=1)
         self.status_rows = {}
         for key, command in (("s_av", None), ("s_def", self.enable_defender), ("s_db", self.database_action),
-                             ("s_cert", self.toggle_cert)):
+                             ("s_cert", self.toggle_cert), ("d_title", self.toggle_site_guard)):
             box = ttk.Frame(rows, style="Surface.TFrame")
             self.rule(box)
             line = ttk.Frame(box, style="Surface.TFrame", padding=(0, 1))
@@ -329,6 +329,13 @@ class Pages:
         self.text_button(call, "c_call_btn", lambda: self.open_senior(call=True), "Dark.TButton").pack(side="right", padx=(16, 0))
         self.label(call, "c_call", "CardTitle.TLabel", wrap=True).pack(fill="x")
         self.label(call, "c_call_sub", "CardMuted.TLabel", wrap=True).pack(fill="x", pady=(2, 0))
+        self.site_card = self.panel(body, padding=(22, 12))
+        self.site_enabled = tk.BooleanVar(value=self.site_guard.state == "on")
+        self.site_switch = self.switch(self.site_card, "d_title", self.site_enabled, self.toggle_site_guard, "d_sub")
+        self.site_note = fill_wrap(ttk.Label(self.site_card, style="Review.TLabel", justify="left"))
+        self.label(self.site_card, "d_limit", "CardMuted.TLabel", wrap=True).pack(fill="x", padx=(48, 0), pady=(4, 0))
+        if self.site_guard.state == "unsupported":
+            self.site_card.pack_forget()
         guard = self.panel(body, padding=(22, 12))
         self.clip_enabled = tk.BooleanVar(value=self.pref.get("clipboard_guard") is True)
         self.switch(guard, "c_clip", self.clip_enabled, self.store, "c_clip_sub")
@@ -598,6 +605,15 @@ class Pages:
         cert = self.cert.status()
         show("s_cert", self.tr("s_on") if cert == "active" else self.tr("cert_state_" + cert),
              "Good" if cert == "active" else "CardMuted", None if self.cert.enabled else "s_enable")
+        site, note = self.site_guard.state, self.site_guard.note(self.tr)
+        show("d_title", self.tr({"on": "s_attention" if note else "s_on"}.get(site, "s_off")),
+             {"on": "Review" if note else "Good"}.get(site, "CardMuted"),
+             "s_enable" if site == "off" and not self.site_guard.busy else None, visible=site != "unsupported")
+        self.site_enabled.set(site == "on")
+        self.site_switch.configure(state="disabled" if self.site_guard.busy or site == "other" or self.closing else "normal")
+        if note != self.site_note.cget("text"):
+            self.site_note.configure(text=note)
+            self.site_note.pack(fill="x", padx=(48, 0), pady=(4, 0)) if note else self.site_note.pack_forget()
 
     def update_scan(self, p, pending):
         started = self.running or bool(self.results) or self.phase != "ready"

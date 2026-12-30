@@ -155,6 +155,10 @@ def main():
             index=app.attention()[0]
             app.move_to_quarantine(index);settle()
             assert not (folder/"faktura.pdf.exe").exists() and not app.attention()
+            app.tabs.select(app.scam_tab);app.clear_scam();app.site_guard.state="on";app.site_guard.next_check=float("inf")
+            app.update_status();settle();app.scam_tab.canvas.yview_moveto(1);settle();capture(root,out/"Blokada.png","#f8fafc")
+            app.tabs.select(app.start_tab);settle();app.start_tab.canvas.yview_moveto(1);settle();capture(root,out/"Start-blokada.png","#f8fafc")
+            app.site_guard.refresh();app.update_status()
             for name,tab in (("Kwarantanna",app.quarantine_tab),("Historia",app.history_tab),("Narzedzia",app.tools_tab),
                              ("Autostart",app.startup_tab),("Ustawienia",app.settings_tab),("Zaawansowane",app.engines_tab)):
                 app.tabs.select(tab);settle();settle();capture(root,out/(name+".png"),"#f8fafc")

@@ -20,6 +20,7 @@ from shared.quarantine import Quarantine
 from shared import windows_integration as windows
 from shared.feed_update import update_feed, base_url
 from .cert_session import CertSession
+from .site_guard_session import SiteGuardSession
 from .auto_setup import SetupOptions, provision_clam
 from shared.starter_rules import RULES as STARTER_RULES
 from shared.apk import inspect_apk
@@ -146,6 +147,7 @@ class App(Pages):
         self.feed_busy = False
         self.feed_network_stop = None
         self.cert = CertSession()
+        self.site_guard = SiteGuardSession()
         self.closing = False
         self.ai_enabled = tk.BooleanVar(value=False)
         self.results = []
@@ -682,7 +684,22 @@ class App(Pages):
             if self.auto_options.network is True:self.auto_options.cert=True;self.store()
         self.cert_status()
 
+    def toggle_site_guard(self):
+        if self.closing or self.site_guard.busy:return
+        self.site_guard.refresh()
+        if self.site_guard.state=="on":self.site_guard.change(False)
+        elif self.site_guard.state=="off":
+            if messagebox.askyesno(self.tr("d_title"),self.tr("d_ask"),parent=self.root):self.site_guard.change(True)
+        elif self.site_guard.state=="other":
+            messagebox.showwarning(self.tr("d_title"),self.tr("d_other"),parent=self.root)
+        self.update_status()
+
     def cert_tick(self):
+        if not self.closing:
+            done,problem=self.site_guard.tick()
+            if done:self.update_status()
+            if problem:
+                messagebox.showwarning(self.tr("d_title"),self.tr(problem),parent=self.root)
         self.cert.tick()
         self.cert_status()
         self.root.after(1000,self.cert_tick)

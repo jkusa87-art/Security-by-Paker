@@ -20,14 +20,14 @@ from urllib.parse import quote
 
 ROOT = Path(__file__).resolve().parents[1]
 TEMPLATE = ROOT / "packaging" / "msix"
-NAME = "AI-Security-by-Paker-0.23.1-beta.1-Windows-x64-UNSIGNED-MSIX-TEST-ONLY.msix"
+NAME = "AI-Security-by-Paker-0.24.0-beta.1-Windows-x64-UNSIGNED-MSIX-TEST-ONLY.msix"
 NS = "http://schemas.microsoft.com/appx/manifest/foundation/windows10"
 UAP = "http://schemas.microsoft.com/appx/manifest/uap/windows10"
 RESCAP = "http://schemas.microsoft.com/appx/manifest/foundation/windows10/restrictedcapabilities"
 IDENTITY = {
     "Name": "PakerSoft.AISecurity.Development",
     "Publisher": "CN=PakerSoft Development Test Only",
-    "Version": "0.23.1.0",
+    "Version": "0.24.0.0",
     "ProcessorArchitecture": "x64",
 }
 LOGOS = {"Square44x44Logo.png": 44, "Square150x150Logo.png": 150, "StoreLogo.png": 50}

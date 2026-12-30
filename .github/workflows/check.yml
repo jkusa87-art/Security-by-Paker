@@ -56,6 +56,9 @@ jobs:
           python -c "import yara; print(yara.__version__)"
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           python dev/beta_quality.py
+      - name: Block known scam sites for real, then restore the system
+        timeout-minutes: 5
+        run: python dev/site_guard_check.py
       - name: Install NSIS if missing
         shell: pwsh
         run: |

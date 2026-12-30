@@ -42,5 +42,5 @@ jobs:
           rm "$name-Windows-x64.exe"
           git init -q -b "gotowe-v$version"
           git add -A
-          git -c user.name=PakerSoft.com -c user.email=noreply@pakersoft.com commit -q -m "Pliki wydania $version z commitu $GITHUB_SHA"
+          git -c user.name=PakerSoft.com -c user.email=PakerSoft@gmail.com commit -q -m "Pliki wydania $version z commitu $GITHUB_SHA"
           git push "https://x-access-token:$GH_TOKEN@github.com/$GITHUB_REPOSITORY.git" "HEAD:refs/heads/gotowe-v$version"

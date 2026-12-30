@@ -1,4 +1,4 @@
-# Ochrona AI by Paker 0.23.1-beta.1
+# Ochrona AI by Paker 0.24.0-beta.1
 
 Drugi skaner i ochrona przed oszustwami na Windows. Działa obok Twojego antywirusa i go nie zastępuje. Bez konta, reklam i opłat.
 
@@ -10,6 +10,7 @@ Drugi skaner i ochrona przed oszustwami na Windows. Działa obok Twojego antywir
 - **Dwa silniki:** Microsoft Defender wbudowany w Windows i, po zgodzie na pobranie, ClamAV.
 - **Kwarantanna:** groźny plik znika z folderu i nie może się uruchomić. Możesz go przywrócić albo usunąć na zawsze.
 - **Czy to oszustwo?** Sprawdza wklejone wiadomości, linki i polecenia. Rozpoznaje m.in. wyłudzenia BLIK oraz fałszywe CAPTCHA, które każą wkleić polecenie do Windows (ClickFix).
+- **Blokada stron oszustów** w całym Windows, włączana za Twoją zgodą. Korzysta z filtrów DNS4EU i Quad9.
 - **Autostart:** pokazuje, co uruchamia się z systemem i co warto sprawdzić.
 - **Historia skanów**, „Skanuj” pod prawym przyciskiem myszy, jasny i ciemny motyw, 14 języków.
 
@@ -37,6 +38,6 @@ Zależności opcjonalne: `requirements-vault.txt`, `requirements-yara.txt`, `req
 
 ## Dokumentacja
 
-[Kontrole gotowości](docs/BETA_READINESS.md) · [Zmiany w 0.23](docs/ZMIANY_0.23.md) · [Android](android/README.md) · [Historia wersji](docs/HISTORIA_WERSJI.md) · [Testy](docs/TESTS.md)
+[Kontrole gotowości](docs/BETA_READINESS.md) · [Zmiany w 0.24](docs/ZMIANY_0.24.md) · [Android](android/README.md) · [Historia wersji](docs/HISTORIA_WERSJI.md) · [Testy](docs/TESTS.md)
 
 Wydawca: PakerSoft, [pakersoft.com](https://pakersoft.com/). Licencja GPL-3.0-only, bez gwarancji.
