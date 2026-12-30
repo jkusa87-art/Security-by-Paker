@@ -358,6 +358,9 @@ class Pages:
                    ("process_title", None, "process_title", self.open_process_monitor),
                    ("module_apk", None, None, self.apk_dialog), ("module_password", None, None, self.password_dialog),
                    ("vault_preview", None, None, self.launch_vault), ("family_title", None, None, self.open_senior))
+        parental = windows.parental_control()
+        if parental:
+            entries += (("t_parent", "t_parent_sub", None, lambda: subprocess.Popen([parental])),)
         for i, (title, note, key, command) in enumerate(entries):
             if i:
                 self.rule(card)

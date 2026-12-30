@@ -306,3 +306,17 @@ def allow_foreground(pid):
         return bool(allow(pid))
     except (OSError, AttributeError):
         return False
+
+
+def parental_control():
+    """Path of the installed Parental Control by Paker, or None."""
+    if os.name != "nt":
+        return None
+    import winreg
+    try:
+        key = r"SOFTWARE\Microsoft\Windows\CurrentVersion\App Paths\ParentalControl.exe"
+        with winreg.OpenKey(winreg.HKEY_LOCAL_MACHINE, key, 0, winreg.KEY_READ | winreg.KEY_WOW64_64KEY) as k:
+            path = winreg.QueryValueEx(k, None)[0]
+    except OSError:
+        return None
+    return path if os.path.isfile(path) else None

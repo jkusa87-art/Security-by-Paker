@@ -12,7 +12,8 @@ c_title c_label c_idle c_bad c_warn c_ok c_ok_sub c_why c_do c_trap c_trap_why c
 c_call c_call_sub c_call_btn c_clip c_clip_sub
 t_startup t_startup_sub t_open t_ok t_look t_command t_temporary t_unusual_folder t_script t_none
 g_look g_def g_menu g_menu_label g_adv g_adv_sub g_ignored g_clear g_back
-b_note""".split()
+b_note
+t_parent t_parent_sub""".split()
 
 _TEXT = {
 "pl": """Start
@@ -127,7 +128,9 @@ Silniki, reguły i bazy danych
 Pliki oznaczone jako znane: {count}
 Wyczyść
 Wróć
-Wersja beta. Zostaw włączony swój antywirus.""",
+Wersja beta. Zostaw włączony swój antywirus.
+Kontrola rodzicielska
+Limity czasu, gier i stron na koncie dziecka.""",
 "en": """Home
 Scams
 Quarantine
@@ -240,7 +243,9 @@ Engines, rules and databases
 Files marked as known: {count}
 Clear
 Back
-Beta version. Keep your antivirus turned on.""",
+Beta version. Keep your antivirus turned on.
+Parental control
+Time, game and website limits for the child's account.""",
 "de": """Start
 Betrug
 Quarantäne
@@ -353,7 +358,9 @@ Engines, Regeln und Datenbanken
 Als bekannt markierte Dateien: {count}
 Leeren
 Zurück
-Betaversion. Lassen Sie Ihren Virenschutz eingeschaltet.""",
+Betaversion. Lassen Sie Ihren Virenschutz eingeschaltet.
+Kindersicherung
+Zeit-, Spiele- und Website-Limits für das Konto des Kindes.""",
 "fr": """Accueil
 Arnaques
 Quarantaine
@@ -466,7 +473,9 @@ Moteurs, règles et bases de données
 Fichiers marqués comme connus : {count}
 Effacer
 Retour
-Version bêta. Gardez votre antivirus activé.""",
+Version bêta. Gardez votre antivirus activé.
+Contrôle parental
+Limites de temps, de jeux et de sites pour le compte de l’enfant.""",
 "es": """Inicio
 Estafas
 Cuarentena
@@ -579,7 +588,9 @@ Motores, reglas y bases de datos
 Archivos marcados como conocidos: {count}
 Borrar
 Volver
-Versión beta. Mantén tu antivirus activado.""",
+Versión beta. Mantén tu antivirus activado.
+Control parental
+Límites de tiempo, juegos y sitios web para la cuenta del niño.""",
 "it": """Home
 Truffe
 Quarantena
@@ -692,7 +703,9 @@ Motori, regole e database
 File segnati come noti: {count}
 Svuota
 Indietro
-Versione beta. Tieni attivo il tuo antivirus.""",
+Versione beta. Tieni attivo il tuo antivirus.
+Controllo parentale
+Limiti di tempo, giochi e siti per l’account del bambino.""",
 "pt": """Início
 Golpes
 Quarentena
@@ -805,7 +818,9 @@ Mecanismos, regras e bases de dados
 Arquivos marcados como conhecidos: {count}
 Limpar
 Voltar
-Versão beta. Mantenha seu antivírus ativado.""",
+Versão beta. Mantenha seu antivírus ativado.
+Controlo parental
+Limites de tempo, jogos e sites na conta da criança.""",
 "nl": """Start
 Oplichting
 Quarantaine
@@ -918,7 +933,9 @@ Engines, regels en databases
 Als bekend gemarkeerde bestanden: {count}
 Wissen
 Terug
-Bètaversie. Laat uw antivirus ingeschakeld.""",
+Bètaversie. Laat uw antivirus ingeschakeld.
+Ouderlijk toezicht
+Limieten voor tijd, games en websites op het account van het kind.""",
 "cs": """Domů
 Podvody
 Karanténa
@@ -1031,7 +1048,9 @@ Moduly, pravidla a databáze
 Soubory označené jako známé: {count}
 Vymazat
 Zpět
-Beta verze. Nechte svůj antivirus zapnutý.""",
+Beta verze. Nechte svůj antivirus zapnutý.
+Rodičovská kontrola
+Omezení času, her a webů na účtu dítěte.""",
 "sk": """Domov
 Podvody
 Karanténa
@@ -1144,7 +1163,9 @@ Moduly, pravidlá a databázy
 Súbory označené ako známe: {count}
 Vymazať
 Späť
-Beta verzia. Nechajte svoj antivírus zapnutý.""",
+Beta verzia. Nechajte svoj antivírus zapnutý.
+Rodičovská kontrola
+Obmedzenia času, hier a webov na účte dieťaťa.""",
 "uk": """Головна
 Шахрайство
 Карантин
@@ -1257,7 +1278,9 @@ Microsoft Defender перевіряє ті самі файли…
 Файли, позначені як відомі: {count}
 Очистити
 Назад
-Бета-версія. Залиште свій антивірус увімкненим.""",
+Бета-версія. Залиште свій антивірус увімкненим.
+Батьківський контроль
+Обмеження часу, ігор і сайтів для облікового запису дитини.""",
 "ru": """Главная
 Мошенники
 Карантин
@@ -1370,7 +1393,9 @@ Microsoft Defender проверяет те же файлы…
 Файлы, отмеченные как известные: {count}
 Очистить
 Назад
-Бета-версия. Оставьте свой антивирус включённым.""",
+Бета-версия. Оставьте свой антивирус включённым.
+Родительский контроль
+Ограничения времени, игр и сайтов для учётной записи ребёнка.""",
 "tr": """Ana sayfa
 Dolandırıcılık
 Karantina
@@ -1483,7 +1508,9 @@ Motorlar, kurallar ve veritabanları
 Bilinen olarak işaretlenen dosya: {count}
 Temizle
 Geri
-Beta sürümü. Antivirüsünüzü açık tutun.""",
+Beta sürümü. Antivirüsünüzü açık tutun.
+Ebeveyn denetimi
+Çocuğun hesabı için süre, oyun ve site sınırları.""",
 "zh": """首页
 防诈骗
 隔离区
@@ -1596,7 +1623,9 @@ ClamAV 引擎建议谨慎处理。
 标记为已知的文件：{count}
 清除
 返回
-测试版。请保持您的杀毒软件开启。""",
+测试版。请保持您的杀毒软件开启。
+家长控制
+限制孩子账户的使用时间、游戏和网站。""",
 }
 # Added in 0.23.
 _MORE_KEYS = ("r_cut", "r_cut_text", "s_wait", "vault_start_failed")
