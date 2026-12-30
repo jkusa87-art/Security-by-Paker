@@ -12,7 +12,7 @@ import tempfile
 
 ROOT=Path(__file__).resolve().parents[1]
 sys.path.insert(0,str(ROOT))
-VERSION="0.24.0-beta.1"
+VERSION="0.24.1-beta.1"
 
 def run(*args,timeout=600,env=None):
     subprocess.run([str(x) for x in args],cwd=ROOT,check=True,timeout=timeout,env=env)

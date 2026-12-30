@@ -23,7 +23,7 @@ from .file_signals import HEADER_LIMIT, inspect_name_header
 from pathlib import Path
 from typing import Iterable, Iterator
 
-VERSION = "0.24.0-beta.1"
+VERSION = "0.24.1-beta.1"
 MAX_BYTES = 512 * 1024 * 1024
 MAX_YARA_BYTES = 16 * 1024 * 1024
 MAX_FILES = 10_000

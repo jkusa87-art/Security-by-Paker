@@ -2,7 +2,7 @@
   "id": "security",
   "name": "Ochrona AI by Paker",
   "nameEn": "AI Security by Paker",
-  "version": "0.24.0-beta.1",
+  "version": "0.24.1-beta.1",
   "status": "development-only",
   "platforms": [],
   "downloads": [],
@@ -24,6 +24,6 @@
     "zh": "AI 安全防护 by Paker"
   },
   "section": "bezpieczenstwo",
-  "icon": "https://jkusa87-art.github.io/img/security.png",
-  "anim": "https://jkusa87-art.github.io/img/security-anim.webp"
+  "icon": "https://pakersoft.com/img/security-original-f01.png",
+  "anim": "https://pakersoft.com/img/security-original-anim.webp"
 }

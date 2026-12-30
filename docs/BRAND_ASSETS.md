@@ -1,6 +1,6 @@
 # Grafika Ochrona AI by Paker
 
-Zestaw dostarczony przez właściciela: ai_security_by_paker_5klatek.zip.
+Zestaw dostarczony przez właściciela 30.12.2026 (ochrona_ai, klatki 01–05); zastąpił poprzedni od wersji 0.24.1-beta.1.
 Pięć niezmienionych oryginalnych klatek PNG 1024 × 1024 z kanałem alfa
 pozostaje w oryginalnym archiwum. Zasoby aplikacji utworzono przez skalowanie
 i kodowanie, bez przerysowywania ani usuwania tła.

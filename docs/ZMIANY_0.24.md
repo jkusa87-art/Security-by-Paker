@@ -1,3 +1,7 @@
+# Zmiany w 0.24.1-beta.1
+
+- Nowa ikona i animacja programu. Działanie bez zmian.
+
 # Zmiany w 0.24.0-beta.1
 
 - **Blokada stron oszustów.** Po włączeniu znane strony oszustów i wirusów nie otworzą się na tym komputerze, także po zamknięciu programu. Przełącznik jest na stronie „Oszustwa” i w „Stanie ochrony”.
