@@ -11,6 +11,7 @@ import sys
 import tempfile
 
 ROOT=Path(__file__).resolve().parents[1]
+sys.path.insert(0,str(ROOT))
 VERSION="0.24.0-beta.1"
 
 def run(*args,timeout=600,env=None):
@@ -294,8 +295,9 @@ def candidate_identity_smoke(makensis, preview):
         assert site_guard.state() == "off", site_guard.state()
         assert site_guard.switch(True) is None and site_guard.state() == "on", "Site blocking did not start"
         run(release_dir / "Uninstall.exe", "/S", timeout=150)
-        assert site_guard.state() == "off", "Uninstall left the site blocking rule"
+        # NSIS continues from a temporary copy, so the rule is checked once it has finished.
         await_uninstalled(RELEASE_KEY, release_dir, release_note)
+        assert site_guard.state() == "off", "Uninstall left the site blocking rule"
         assert_registered(PREVIEW_KEY, preview_dir, " (Preview)")
         assert (preview_dir / "AI-Security-by-Paker.exe").is_file()
         run(preview_dir / "Uninstall.exe", "/S", timeout=150)
