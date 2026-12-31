@@ -370,7 +370,16 @@ def candidate_identity_smoke(makensis, preview):
         await_uninstalled(RELEASE_KEY, release_dir, release_note, seconds=120)
         assert site_guard.state() == "off", "Uninstall left the site blocking rule"
         from shared import parental
+        import time
+        # Its uninstaller stops the service and finishes from a temporary copy of its own.
+        for _ in range(120):
+            if parental.installed() is None: break
+            time.sleep(.5)
         assert parental.installed() is None, "Uninstall left the parental part"
+        time.sleep(3)
+        try: parental.ask("HELLO")
+        except parental.ParentalError as error: assert error.code == "offline"
+        else: raise AssertionError("The parental service still answers")
         assert_registered(PREVIEW_KEY, preview_dir, " (Preview)")
         assert (preview_dir / "AI-Security-by-Paker.exe").is_file()
         run(preview_dir / "Uninstall.exe", "/S", timeout=150)
