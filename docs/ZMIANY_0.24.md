@@ -1,3 +1,7 @@
+# Zmiany w 0.24.2-beta.1
+
+- Gdy na komputerze jest Kontrola rodzicielska by Paker, otworzysz ją przyciskiem na stronie „Narzędzia”.
+
 # Zmiany w 0.24.1-beta.1
 
 - Nowa ikona i animacja programu. Działanie bez zmian.

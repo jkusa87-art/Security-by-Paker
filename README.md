@@ -1,4 +1,4 @@
-# Ochrona AI by Paker 0.24.1-beta.1
+# Ochrona AI by Paker 0.24.2-beta.1
 
 Drugi skaner i ochrona przed oszustwami na Windows. Działa obok Twojego antywirusa i go nie zastępuje. Bez konta, reklam i opłat.
 
