@@ -1,0 +1,5 @@
+17020596 AI-Security-by-Paker-0.24.2-beta.1-Windows-x64.exe
+17006801 AI-Security-by-Paker-0.24.2-beta.1-Windows-x64.zip
+1766852 AI-Security-by-Paker-0.24.2-beta.1-source.zip
+346 SHA256SUMS-0.24.2-beta.1.txt
+4096 ekrany
