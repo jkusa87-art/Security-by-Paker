@@ -1,4 +1,4 @@
-# Zmiany w 0.25.0-beta.1
+# Zmiany w 0.25.1-beta.1
 
 - **Jeden program: Ochrona AI i Kontrola rodzicielska.** Instalator pyta, którą część zainstalować: jedną albo obie.
 - Nowa strona „Dzieci”: limity czasu, gier i stron, dodawanie minut, blokada konta i raport. Otwiera ją PIN rodzica.

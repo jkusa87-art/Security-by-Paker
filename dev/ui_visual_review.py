@@ -159,7 +159,7 @@ def main():
             app.update_status();settle();app.scam_tab.canvas.yview_moveto(1);settle();capture(root,out/"Blokada.png","#f8fafc")
             app.tabs.select(app.start_tab);settle();app.start_tab.canvas.yview_moveto(1);settle();capture(root,out/"Start-blokada.png","#f8fafc")
             app.site_guard.refresh();app.update_status()
-            for name,tab in (("Kwarantanna",app.quarantine_tab),("Historia",app.history_tab),("Narzedzia",app.tools_tab),
+            for name,tab in (("Kwarantanna",app.quarantine_tab),("Historia",app.history_tab),("Dzieci",app.parental_tab),("Narzedzia",app.tools_tab),
                              ("Autostart",app.startup_tab),("Ustawienia",app.settings_tab),("Zaawansowane",app.engines_tab)):
                 app.tabs.select(tab);settle();settle();capture(root,out/(name+".png"),"#f8fafc")
             app.quarantine.restore(app.quarantine.items()[0].id)
@@ -175,6 +175,8 @@ def main():
                     for button in app.tabs.buttons.values():
                         assert button.winfo_ismapped()
                     last=list(app.tabs.buttons.values())[-1]
+                    # A clipped entry ends above the footer too, so its full height is checked.
+                    assert last.winfo_height()>=last.winfo_reqheight(), (lang,last.winfo_height(),last.winfo_reqheight())
                     assert last.winfo_rooty()+last.winfo_height()<=app.sidebar_footer.winfo_rooty()
                     assert app.sidebar_footer.winfo_rooty()+app.sidebar_footer.winfo_height()<=root.winfo_rooty()+root.winfo_height()
                     if theme=="light":

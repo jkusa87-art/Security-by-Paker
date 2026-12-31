@@ -107,7 +107,7 @@ class Pages(ParentalPages):
         self.edge = tk.Frame(outer, width=1)
         self.edge.pack(side="left", fill="y")
         identity = ttk.Frame(sidebar, style="Surface.TFrame")
-        identity.pack(fill="x", padx=6, pady=(0, 18))
+        identity.pack(fill="x", padx=6, pady=(0, 14))
         self._brand_image = tk.PhotoImage(file=str(Path(__file__).resolve().parents[1] / "shared/assets/security-48.png"))
         self.root.iconphoto(True, self._brand_image)
         ttk.Label(identity, image=self._brand_image, style="Card.TLabel").pack(side="left", padx=(0, 8))

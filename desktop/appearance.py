@@ -372,7 +372,7 @@ class SidebarPages(ttk.Frame):
             return
         self.icons[str(page)]=icon
         button=ttk.Button(self.sidebar,style="Nav.TButton",command=lambda:self.select(page),compound="left",image=self.art.nav(icon,False))
-        button.pack(fill="x",pady=2)
+        button.pack(fill="x",pady=1)
         self.buttons[str(page)]=button
         button.bind("<Down>",lambda e:self.move(1))
         button.bind("<Up>",lambda e:self.move(-1))
@@ -496,7 +496,7 @@ def style_widgets(root, style, p, dark):
     style.configure("Round.TButton", background=p.bg, padding=0, width=0)
     style.map("Round.TButton", background=[])
     for name, color, weight in (("Nav.TButton", p.ink, "normal"), ("NavActive.TButton", p.notice, "bold")):
-        style.configure(name, background=p.card, foreground=color, padding=(4, 6), font=(FONT, 10, weight), anchor="w")
+        style.configure(name, background=p.card, foreground=color, padding=(4, 1), font=(FONT, 10, weight), anchor="w")
         style.map(name, foreground=[], background=[])
     style.configure("Card.TCheckbutton", background=p.card, foreground=p.ink, font=font, focuscolor=p.brand, padding=2)
     style.map("Card.TCheckbutton", background=[("active", p.card)], foreground=[("disabled", p.muted)])
