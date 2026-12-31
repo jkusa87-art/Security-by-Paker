@@ -2,8 +2,10 @@ from pathlib import Path
 import sys
 ROOT=Path(__file__).resolve().parents[1]
 sys.path.insert(0,str(ROOT))
-from shared.brand import NAMES
+from shared.brand import FULL_NAMES, NAMES
 from desktop.i18n import STRINGS
+from desktop.i18n_parental import text as parental
+from desktop.pages_copy import PAGES
 NSIS={"en":"ENGLISH","pl":"POLISH","de":"GERMAN","fr":"FRENCH","es":"SPANISH","it":"ITALIAN",
       "pt":"PORTUGUESEBR","nl":"DUTCH","cs":"CZECH","sk":"SLOVAK","uk":"UKRAINIAN","ru":"RUSSIAN","tr":"TURKISH","zh":"SIMPCHINESE"}
 # Existing 14 safety caveats, localized product names, plus localized preview errors.
@@ -52,12 +54,31 @@ LOCKED={
     "pl":("Nie można zaktualizować pliku. Zamknij Ochronę AI by Paker, poczekaj na zakończenie skanowania i wybierz Ponów próbę. Jeśli problem nie ustąpi, przerwij i sprawdź uprawnienia do pliku.",
           "Nie udało się zapisać pliku. Instalacja została przerwana. Zamknij program i ponów instalację; nie używaj niekompletnej instalacji.")
 }
+# Choice of parts: title, scanner description, "choose one", parental part failed, remove it too?
+PARTS={
+"en":("What do you want to install?","Virus scan, quarantine and scam check.","Choose at least one part.","Parental Control was not turned on. You can do it later in the program, on the Children page.","Also remove Parental Control? Its rules, report and PIN will be deleted."),
+"pl":("Co chcesz zainstalować?","Skan wirusów, kwarantanna i sprawdzanie oszustw.","Wybierz co najmniej jedną część.","Kontrola rodzicielska nie została włączona. Możesz to zrobić później w programie, na stronie Dzieci.","Usunąć też Kontrolę rodzicielską? Jej limity, raport i PIN zostaną skasowane."),
+"de":("Was möchten Sie installieren?","Virenscan, Quarantäne und Betrugsprüfung.","Wählen Sie mindestens einen Teil.","Die Kindersicherung wurde nicht eingeschaltet. Das geht später im Programm auf der Seite Kinder.","Auch die Kindersicherung entfernen? Regeln, Bericht und PIN werden gelöscht."),
+"fr":("Que voulez-vous installer ?","Analyse antivirus, quarantaine et détection des arnaques.","Choisissez au moins une partie.","Le contrôle parental n’a pas été activé. Vous pourrez le faire plus tard dans le programme, page Enfants.","Supprimer aussi le contrôle parental ? Ses règles, son rapport et le PIN seront effacés."),
+"es":("¿Qué quieres instalar?","Análisis de virus, cuarentena y detección de estafas.","Elige al menos una parte.","El control parental no se activó. Puedes hacerlo más tarde en el programa, en la página Niños.","¿Quitar también el control parental? Se borrarán sus reglas, el informe y el PIN."),
+"it":("Che cosa vuoi installare?","Scansione antivirus, quarantena e controllo delle truffe.","Scegli almeno una parte.","Il controllo parentale non è stato attivato. Puoi farlo più tardi nel programma, nella pagina Bambini.","Rimuovere anche il controllo parentale? Regole, rapporto e PIN saranno eliminati."),
+"pt":("O que você quer instalar?","Verificação de vírus, quarentena e detecção de golpes.","Escolha pelo menos uma parte.","O controle parental não foi ativado. Você pode fazer isso depois no programa, na página Crianças.","Remover também o controle parental? As regras, o relatório e o PIN serão apagados."),
+"nl":("Wat wil je installeren?","Virusscan, quarantaine en oplichtingscontrole.","Kies minstens één onderdeel.","Ouderlijk toezicht is niet ingeschakeld. Dat kan later in het programma, op de pagina Kinderen.","Ook ouderlijk toezicht verwijderen? De regels, het rapport en de pincode worden gewist."),
+"cs":("Co chcete nainstalovat?","Kontrola virů, karanténa a kontrola podvodů.","Vyberte alespoň jednu část.","Rodičovská kontrola nebyla zapnuta. Můžete to udělat později v programu na stránce Děti.","Odebrat i rodičovskou kontrolu? Její pravidla, přehled a PIN budou smazány."),
+"sk":("Čo chcete nainštalovať?","Kontrola vírusov, karanténa a kontrola podvodov.","Vyberte aspoň jednu časť.","Rodičovská kontrola nebola zapnutá. Môžete to urobiť neskôr v programe na stránke Deti.","Odstrániť aj rodičovskú kontrolu? Jej pravidlá, prehľad a PIN sa vymažú."),
+"uk":("Що ви хочете встановити?","Перевірка на віруси, карантин і перевірка на шахрайство.","Виберіть принаймні одну частину.","Батьківський контроль не ввімкнено. Це можна зробити пізніше в програмі на сторінці «Діти».","Видалити також батьківський контроль? Його правила, звіт і PIN буде стерто."),
+"ru":("Что вы хотите установить?","Проверка на вирусы, карантин и проверка на мошенничество.","Выберите хотя бы одну часть.","Родительский контроль не включён. Это можно сделать позже в программе на странице «Дети».","Удалить и родительский контроль? Его правила, отчёт и PIN будут стёрты."),
+"tr":("Ne kurmak istiyorsunuz?","Virüs taraması, karantina ve dolandırıcılık denetimi.","En az bir bölüm seçin.","Ebeveyn denetimi açılmadı. Bunu daha sonra programdaki Çocuklar sayfasından yapabilirsiniz.","Ebeveyn denetimi de kaldırılsın mı? Kuralları, raporu ve PIN’i silinir."),
+"zh":("您想安装什么？","病毒扫描、隔离和诈骗检查。","请至少选择一个部分。","家长控制未启用。您可以稍后在程序的“儿童”页面中启用。","是否同时删除家长控制？其规则、报告和 PIN 将被清除。")}
 def esc(s):
     if any(c in s for c in "\r\n\0"):raise ValueError("invalid NSIS string")
     return s.replace("$","$$").replace('"','$\\"')
 lines=["; Generated family name and preview messages. Do not edit by hand."]
 for lang,nsis in NSIS.items():
-    for key,value in (("T_APP",NAMES[lang]),("T_WARNING",STRINGS[lang]["warning"]),("T_X64",ERRORS[lang][0]),("T_DIRECTORY",ERRORS[lang][1]),("T_LOCKED",LOCKED.get(lang,LOCKED["en"])[0]),("T_WRITE_FAILED",LOCKED.get(lang,LOCKED["en"])[1])):
+    for key,value in (("T_APP",NAMES[lang]),("T_WARNING",STRINGS[lang]["warning"]),("T_X64",ERRORS[lang][0]),("T_DIRECTORY",ERRORS[lang][1]),("T_LOCKED",LOCKED.get(lang,LOCKED["en"])[0]),("T_WRITE_FAILED",LOCKED.get(lang,LOCKED["en"])[1]),
+                      ("T_FULL",FULL_NAMES[lang]),("T_PARTS",PARTS[lang][0]),("T_PART_AI",NAMES[lang].removesuffix(" by Paker")),("T_PART_AI_SUB",PARTS[lang][1]),
+                      ("T_PART_KR",PAGES[lang]["t_parent"]),("T_PART_KR_SUB",PAGES[lang]["t_parent_sub"]+" "+parental("Windows will ask for consent. A small service then watches the time, even when this program is closed.",lang)),
+                      ("T_PICK",PARTS[lang][2]),("T_KR_FAILED",PARTS[lang][3]),("T_KR_REMOVE",PARTS[lang][4]),("T_SET_PIN",parental("Set the parent PIN",lang))):
         lines.append(f'LangString {key} ${{LANG_{nsis}}} "{esc(value)}"')
 lines.append("!macro ClearPreviewShortcuts")
 for name in sorted(set(NAMES.values())):

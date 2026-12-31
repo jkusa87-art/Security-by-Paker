@@ -20,14 +20,14 @@ from urllib.parse import quote
 
 ROOT = Path(__file__).resolve().parents[1]
 TEMPLATE = ROOT / "packaging" / "msix"
-NAME = "AI-Security-by-Paker-0.24.2-beta.1-Windows-x64-UNSIGNED-MSIX-TEST-ONLY.msix"
+NAME = "AI-Security-by-Paker-0.25.0-beta.1-Windows-x64-UNSIGNED-MSIX-TEST-ONLY.msix"
 NS = "http://schemas.microsoft.com/appx/manifest/foundation/windows10"
 UAP = "http://schemas.microsoft.com/appx/manifest/uap/windows10"
 RESCAP = "http://schemas.microsoft.com/appx/manifest/foundation/windows10/restrictedcapabilities"
 IDENTITY = {
     "Name": "PakerSoft.AISecurity.Development",
     "Publisher": "CN=PakerSoft Development Test Only",
-    "Version": "0.24.2.0",
+    "Version": "0.25.0.0",
     "ProcessorArchitecture": "x64",
 }
 LOGOS = {"Square44x44Logo.png": 44, "Square150x150Logo.png": 150, "StoreLogo.png": 50}
@@ -100,7 +100,8 @@ def verify_template(template: Path) -> None:
 def stage_payload(payload: Path, stage: Path, template: Path = TEMPLATE) -> None:
     """Copy only the regular files of the exact prior build to a fresh layout."""
     verify_template(template)
-    files = checked_files(payload)
+    # A Store package cannot install a system service, so that part stays out.
+    files = [p for p in checked_files(payload) if p.relative_to(payload).parts[0] != "kontrola"]
     names = {p.relative_to(payload).as_posix() for p in files}
     if not set(REQUIRED) <= names:
         raise ValueError("Expected complete application and worker payload")

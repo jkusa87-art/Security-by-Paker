@@ -6,7 +6,7 @@ ManifestDPIAware true
 !include "FileFunc.nsh"
 !include "LogicLib.nsh"
 !include "nsDialogs.nsh"
-!define VERSION "0.24.2-beta.1"
+!define VERSION "0.25.0-beta.1"
 !define GUARD "SYSTEM\CurrentControlSet\Services\Dnscache\Parameters\DnsPolicyConfig"
 ; The same two keys as in shared/site_guard.py.
 !define GUARD_RULE "{7d0c5f1e-3b52-4f0e-9c61-50414b455201}"
@@ -20,7 +20,7 @@ ManifestDPIAware true
   !define MARKER_FILE "paker-security-release.id"
   !define MARKER_VALUE "PAKER-SECURITY-NSIS-RELEASE-1"
   !define FILE_DESCRIPTION "AI Security by Paker beta release candidate setup"
-  OutFile "..\release-candidate\AI-Security-by-Paker-0.24.2-beta.1-Windows-x64-UNSIGNED-release-candidate.exe"
+  OutFile "..\release-candidate\AI-Security-by-Paker-0.25.0-beta.1-Windows-x64-UNSIGNED-release-candidate.exe"
   InstallDir "$LOCALAPPDATA\Programs\AI Security by Paker"
 !else
   !define KEY "Software\Microsoft\Windows\CurrentVersion\Uninstall\PakerSecurityPreviewNSIS"
@@ -30,15 +30,16 @@ ManifestDPIAware true
   !define MARKER_FILE "paker-security-preview.id"
   !define MARKER_VALUE "PAKER-SECURITY-NSIS-PREVIEW-1"
   !define FILE_DESCRIPTION "AI Security by Paker unsigned test setup"
-  OutFile "..\release-preview\AI-Security-by-Paker-0.24.2-beta.1-Windows-x64-UNSIGNED-test-setup.exe"
+  OutFile "..\release-preview\AI-Security-by-Paker-0.25.0-beta.1-Windows-x64-UNSIGNED-test-setup.exe"
   InstallDir "$LOCALAPPDATA\Programs\AI Security by Paker NSIS Preview"
 !endif
-Name "${CHANNEL_NAME}"
+Name "$(T_FULL)${DISPLAY_SUFFIX}"
 InstallDirRegKey HKCU "${KEY}" "InstallLocation"
+!define KR_SOURCE "..\dist\AI-Security-by-Paker\kontrola\ParentalControl-Windows.exe"
 RequestExecutionLevel user
 SetCompressor /SOLID lzma
 BrandingText "PakerSoft.com | ${VERSION}"
-VIProductVersion "0.24.2.1"
+VIProductVersion "0.25.0.1"
 VIAddVersionKey "ProductName" "${CHANNEL_NAME}"
 VIAddVersionKey "CompanyName" "PakerSoft"
 VIAddVersionKey "FileDescription" "${FILE_DESCRIPTION}"
@@ -50,7 +51,7 @@ VIAddVersionKey "ProductVersion" "${VERSION}"
 !define MUI_WELCOMEFINISHPAGE_BITMAP "art\welcome-1.bmp"
 !define MUI_UNWELCOMEFINISHPAGE_BITMAP "art\welcome-1.bmp"
 !define MUI_ABORTWARNING
-!define MUI_WELCOMEPAGE_TITLE "$(T_APP)"
+!define MUI_WELCOMEPAGE_TITLE "$(T_FULL)"
 !define MUI_WELCOMEPAGE_TEXT "$(T_WARNING)"
 !define MUI_PAGE_CUSTOMFUNCTION_SHOW WelcomeAnimShow
 !define MUI_PAGE_CUSTOMFUNCTION_LEAVE WelcomeAnimLeave
@@ -90,10 +91,74 @@ Function WelcomeAnimLeave
   ${NSD_KillTimer} WelcomeAnimTick
 FunctionEnd
 Page custom LangPageShow LangPageLeave
+
+; Two parts in one setup. The scanner is installed for this user without any
+; consent; Parental Control is a system service with its own bundled setup.
+!define KR_SETUP "ParentalControl-Windows.exe"
+!define KR_KEY "Software\Microsoft\Windows\CurrentVersion\App Paths\ParentalControl.exe"
+Var PartAI
+Var PartKR
+Var PartAIBox
+Var PartKRBox
+Var RunText
+Page custom PartsShow PartsLeave
+Function PartsShow
+  !insertmacro MUI_HEADER_TEXT "$(T_PARTS)" "$(T_FULL)"
+  nsDialogs::Create 1018
+  Pop $0
+  CreateFont $1 "$(^Font)" "10" "700"
+  ${NSD_CreateCheckbox} 0 8u 100% 12u "$(T_PART_AI)"
+  Pop $PartAIBox
+  SendMessage $PartAIBox ${WM_SETFONT} $1 0
+  ${NSD_SetState} $PartAIBox $PartAI
+  ${NSD_CreateLabel} 12u 22u -12u 20u "$(T_PART_AI_SUB)"
+  Pop $0
+  ${NSD_CreateCheckbox} 0 52u 100% 12u "$(T_PART_KR)"
+  Pop $PartKRBox
+  SendMessage $PartKRBox ${WM_SETFONT} $1 0
+  ${NSD_SetState} $PartKRBox $PartKR
+  ${NSD_CreateLabel} 12u 66u -12u 40u "$(T_PART_KR_SUB)"
+  Pop $0
+  nsDialogs::Show
+FunctionEnd
+Function PartsLeave
+  ${NSD_GetState} $PartAIBox $PartAI
+  ${NSD_GetState} $PartKRBox $PartKR
+  ${If} $PartAI != 1
+  ${AndIf} $PartKR != 1
+    MessageBox MB_ICONINFORMATION "$(T_PICK)"
+    Abort
+  ${EndIf}
+FunctionEnd
+Function DirectoryPre
+  ${If} $PartAI != 1
+    Abort
+  ${EndIf}
+FunctionEnd
+Function FinishPre
+  StrCpy $RunText "$(MUI_TEXT_FINISH_RUN)"
+  ${If} $PartAI != 1
+    StrCpy $RunText "$(T_SET_PIN)"
+  ${EndIf}
+FunctionEnd
+Function FinishRun
+  ${If} $PartAI == 1
+    Exec '"$INSTDIR\AI-Security-by-Paker.exe"'
+  ${Else}
+    SetRegView 64
+    ReadRegStr $0 HKLM "${KR_KEY}" ""
+    SetRegView lastused
+    ExecShell "runas" "$0" "/setup"
+  ${EndIf}
+FunctionEnd
 !insertmacro MUI_PAGE_LICENSE "..\LICENSE.txt"
+!define MUI_PAGE_CUSTOMFUNCTION_PRE DirectoryPre
 !insertmacro MUI_PAGE_DIRECTORY
 !insertmacro MUI_PAGE_INSTFILES
-!define MUI_FINISHPAGE_RUN "$INSTDIR\AI-Security-by-Paker.exe"
+!define MUI_FINISHPAGE_RUN ""
+!define MUI_FINISHPAGE_RUN_TEXT "$RunText"
+!define MUI_FINISHPAGE_RUN_FUNCTION FinishRun
+!define MUI_PAGE_CUSTOMFUNCTION_PRE FinishPre
 ; Interactive finish page defaults to launching the app; user can uncheck.
 !insertmacro MUI_PAGE_FINISH
 !insertmacro MUI_UNPAGE_CONFIRM
@@ -125,6 +190,31 @@ Function .onInit
     Abort
   ${EndIf}
   Call LangParse
+  ; Silent: only the scanner, unless /KONTROLA (both) or /TYLKOKONTROLA is given.
+  ; In the window the parental part is preselected where it is already installed.
+  StrCpy $PartAI 1
+  StrCpy $PartKR 0
+  ${GetParameters} $R0
+  ClearErrors
+  ${GetOptions} $R0 "/KONTROLA" $R1
+  ${IfNot} ${Errors}
+    StrCpy $PartKR 1
+  ${EndIf}
+  ClearErrors
+  ${GetOptions} $R0 "/TYLKOKONTROLA" $R1
+  ${IfNot} ${Errors}
+    StrCpy $PartAI 0
+    StrCpy $PartKR 1
+  ${EndIf}
+  ${IfNot} ${Silent}
+    SetRegView 64
+    ReadRegStr $0 HKLM "${KR_KEY}" ""
+    SetRegView lastused
+    ${If} $0 != ""
+      StrCpy $PartKR 1
+    ${EndIf}
+  ${EndIf}
+  ClearErrors
 FunctionEnd
 
 ; OPEN_EXISTING + exclusive write access, but no truncation or modification.
@@ -163,6 +253,7 @@ Function CheckWritable
 FunctionEnd
 
 Section "Application"
+  StrCmp $PartAI 1 0 install_done
   SetShellVarContext current
   ; An existing nonempty directory is not an update target unless it contains
   ; this dedicated channel identity. Never remove unknown files.
@@ -215,7 +306,7 @@ Section "Application"
     CreateDirectory "${GROUP}"
     !insertmacro ClearPreviewShortcuts
     CreateShortCut "${GROUP}\$(T_APP).lnk" "$INSTDIR\AI-Security-by-Paker.exe"
-    WriteRegStr HKCU "${KEY}" "DisplayName" "$(T_APP)${DISPLAY_SUFFIX}"
+    WriteRegStr HKCU "${KEY}" "DisplayName" "$(T_FULL)${DISPLAY_SUFFIX}"
     WriteRegStr HKCU "${KEY}" "Publisher" "pakersoft.com"
     WriteRegStr HKCU "${KEY}" "DisplayVersion" "${VERSION}"
     WriteRegStr HKCU "${KEY}" "DisplayIcon" '"$INSTDIR\AI-Security-by-Paker.exe",0'
@@ -233,6 +324,32 @@ Section "Application"
     SetErrorLevel 4
     Abort
   install_done:
+SectionEnd
+
+; Windows asks for administrator consent here. A refusal keeps the scanner.
+Section "Parental Control"
+  StrCmp $PartKR 1 0 kr_done
+  InitPluginsDir
+  SetOverwrite on
+  SetOutPath "$PLUGINSDIR"
+  File "/oname=${KR_SETUP}" "${KR_SOURCE}"
+  SetOutPath "$TEMP"
+  StrCpy $0 "/S /LANG=$LANGUAGE"
+  StrCmp $PartAI 1 0 +2
+    StrCpy $0 "$0 /CZESC"
+  ClearErrors
+  ExecShellWait "runas" "$PLUGINSDIR\${KR_SETUP}" "$0"
+  IfErrors kr_failed
+  SetRegView 64
+  ReadRegStr $1 HKLM "${KR_KEY}" ""
+  SetRegView lastused
+  StrCmp $1 "" kr_failed kr_done
+  kr_failed:
+    SetErrorLevel 5
+    MessageBox MB_ICONINFORMATION "$(T_KR_FAILED)" /SD IDOK
+    StrCmp $PartAI 1 kr_done
+    Abort
+  kr_done:
 SectionEnd
 
 Section "Uninstall"
@@ -254,6 +371,16 @@ Section "Uninstall"
   StrCmp "$1$2" "" guarddone
     ExecShellWait "runas" "$SYSDIR\WindowsPowerShell\v1.0\powershell.exe" "-NoLogo -NoProfile -NonInteractive -WindowStyle Hidden -Command $\"foreach($$k in '${GUARD_RULE}','${GUARD_LOCAL}'){$$p='HKLM:\${GUARD}\'+$$k;if(Test-Path $$p){Remove-Item $$p -Recurse -Force}};Clear-DnsClientCache$\"" SW_HIDE
   guarddone:
+  ; The parental part installed together with this program goes with it, after asking.
+  SetRegView 64
+  ReadRegDWORD $1 HKLM "Software\Paker\ParentalControl" "Czesc"
+  ReadRegStr $2 HKLM "Software\Microsoft\Windows\CurrentVersion\Uninstall\PakerParentalControlApp" "InstallLocation"
+  SetRegView lastused
+  StrCmp $1 1 0 krdone
+  IfFileExists "$2\Odinstaluj.exe" 0 krdone
+  MessageBox MB_YESNO|MB_ICONQUESTION "$(T_KR_REMOVE)" /SD IDYES IDNO krdone
+    ExecShellWait "runas" "$2\Odinstaluj.exe" "/S"
+  krdone:
   !include "payload-uninstall.nsh"
   Delete "$INSTDIR\${MARKER_FILE}"
   Delete "$INSTDIR\Uninstall.exe"

@@ -1,6 +1,6 @@
-# Ochrona AI by Paker 0.24.2-beta.1
+# Ochrona AI i Kontrola rodzicielska by Paker 0.25.0-beta.1
 
-Drugi skaner i ochrona przed oszustwami na Windows. Działa obok Twojego antywirusa i go nie zastępuje. Bez konta, reklam i opłat.
+Drugi skaner, ochrona przed oszustwami i kontrola rodzicielska na Windows. Działa obok Twojego antywirusa i go nie zastępuje. Darmowy, bez konta.
 
 > Wersja beta. Zostaw włączony Microsoft Defender lub inny antywirus. Skuteczności nie badało niezależne laboratorium.
 
@@ -12,6 +12,7 @@ Drugi skaner i ochrona przed oszustwami na Windows. Działa obok Twojego antywir
 - **Czy to oszustwo?** Sprawdza wklejone wiadomości, linki i polecenia. Rozpoznaje m.in. wyłudzenia BLIK oraz fałszywe CAPTCHA, które każą wkleić polecenie do Windows (ClickFix).
 - **Blokada stron oszustów** w całym Windows, włączana za Twoją zgodą. Korzysta z filtrów DNS4EU i Quad9.
 - **Autostart:** pokazuje, co uruchamia się z systemem i co warto sprawdzić.
+- **Kontrola rodzicielska** (osobna część, do wyboru w instalatorze): limity czasu, gier i stron na koncie dziecka, raport dla rodzica i PIN.
 - **Historia skanów**, „Skanuj” pod prawym przyciskiem myszy, jasny i ciemny motyw, 14 języków.
 
 ## Prywatność
@@ -38,6 +39,6 @@ Zależności opcjonalne: `requirements-vault.txt`, `requirements-yara.txt`, `req
 
 ## Dokumentacja
 
-[Kontrole gotowości](docs/BETA_READINESS.md) · [Zmiany w 0.24](docs/ZMIANY_0.24.md) · [Android](android/README.md) · [Historia wersji](docs/HISTORIA_WERSJI.md) · [Testy](docs/TESTS.md)
+[Kontrole gotowości](docs/BETA_READINESS.md) · [Zmiany w 0.25](docs/ZMIANY_0.25.md) · [Android](android/README.md) · [Historia wersji](docs/HISTORIA_WERSJI.md) · [Testy](docs/TESTS.md)
 
 Wydawca: PakerSoft, [pakersoft.com](https://pakersoft.com/). Licencja GPL-3.0-only, bez gwarancji.

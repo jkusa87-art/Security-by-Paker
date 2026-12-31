@@ -30,6 +30,15 @@ _RESET={'en': 'Changing presentation will clear the current session’s scan res
 for _code,_value in _RESET.items(): BRAND[_code]['presentation_reset']=_value
 KEYS=KEYS+('presentation_reset',)
 NAMES={k:v["app_name"] for k,v in BRAND.items()}
+# The installed product: the scanner and the optional Parental Control in one setup.
+FULL_NAMES={
+"en":"AI Security and Parental Control by Paker","pl":"Ochrona AI i Kontrola rodzicielska by Paker",
+"de":"KI-Sicherheit und Kindersicherung by Paker","fr":"Sécurité IA et Contrôle parental by Paker",
+"es":"Seguridad IA y Control parental by Paker","it":"Sicurezza IA e Controllo parentale by Paker",
+"pt":"Segurança IA e Controle parental by Paker","nl":"AI-beveiliging en Ouderlijk toezicht by Paker",
+"cs":"Zabezpečení AI a Rodičovská kontrola by Paker","sk":"Ochrana AI a Rodičovská kontrola by Paker",
+"uk":"Захист ШІ та Батьківський контроль by Paker","ru":"Защита ИИ и Родительский контроль by Paker",
+"tr":"YZ Güvenliği ve Ebeveyn Denetimi by Paker","zh":"AI 安全防护与家长控制 by Paker"}
 def resolve_language(preference,system):
     candidate=system if preference in ("auto","system",None) else preference
     base=(candidate or "en").replace("_","-").split("-",1)[0].lower()

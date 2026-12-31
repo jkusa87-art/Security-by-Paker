@@ -57,7 +57,7 @@ def smoke_test():
                 root.update_idletasks()
                 if not root.title().startswith(STRINGS[lang]["app_name"]):
                     return 13
-                if len(app.tabs.tabs())!=9 or len(app.tabs.buttons)!=7:
+                if len(app.tabs.tabs())!=9+(app.parental_tab is not None) or len(app.tabs.buttons)!=7+(app.parental_tab is not None):
                     return 14
         print("14 localized window titles and 3 themes smoke tested")
         if app.cert.enabled or app.clam is not None or app.clam_auto.get() or app.clam_update_stop is not None:

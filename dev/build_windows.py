@@ -12,7 +12,7 @@ import tempfile
 
 ROOT=Path(__file__).resolve().parents[1]
 sys.path.insert(0,str(ROOT))
-VERSION="0.24.2-beta.1"
+VERSION="0.25.0-beta.1"
 
 def run(*args,timeout=600,env=None):
     subprocess.run([str(x) for x in args],cwd=ROOT,check=True,timeout=timeout,env=env)
@@ -51,6 +51,73 @@ def notice_files(target):
          indent=2)+"\n",encoding="utf-8")
     for n in ("LICENSE.txt","NOTICE.md","THIRD-PARTY-NOTICES.txt","PRIVACY.md","README.md","README.en.md"):
         shutil.copyfile(ROOT/n,target/n)
+
+def parental_setup(target):
+    """The pinned Parental Control setup, built and tested in its own repository."""
+    from shared import parental
+    import urllib.request
+    with urllib.request.urlopen(parental.SETUP_URL,timeout=120) as answer:
+        data=answer.read(64*1024*1024)
+    if hashlib.sha256(data).hexdigest()!=parental.SETUP_SHA256:
+        raise SystemExit("Parental Control setup digest mismatch")
+    folder=target/parental.SETUP_FOLDER;folder.mkdir()
+    (folder/parental.SETUP_NAME).write_bytes(data)
+
+def parental_smoke(candidate, release_dir):
+    """The page's own client against the real service, then removal with the program."""
+    import time
+    from unittest.mock import patch
+    from shared import parental
+    def wait(check,seconds=60):
+        end=time.monotonic()+seconds
+        while time.monotonic()<end:
+            try:
+                if check():return
+            except parental.ParentalError:pass
+            time.sleep(.5)
+        raise AssertionError("Parental Control did not reach the expected state")
+    def remove():
+        run(Path(parental.installed()).with_name("Odinstaluj.exe"),"/S",timeout=120)
+        wait(lambda:parental.installed() is None)
+        time.sleep(3)
+    assert parental.installed() is None
+    # 1. Switched on from the page of an installed program.
+    bundled=release_dir/parental.SETUP_FOLDER/parental.SETUP_NAME
+    broken=release_dir.parent/"changed.exe";broken.write_bytes(bundled.read_bytes()+b"x")
+    with patch.object(parental,"setup_path",return_value=broken):
+        assert not parental.install() and parental.installed() is None, "A changed setup was started"
+    with patch.object(parental,"setup_path",return_value=bundled):
+        assert parental.install(), "Parental Control was not installed"
+    wait(lambda:parental.ask("HELLO")[2]==parental.SERVICE_VERSION)
+    assert parental.ask("HELLO")[0]=="0"
+    parental.ask("SETPIN","","2468")
+    rows=[r.split("\t") for r in parental.ask("LIST","2468")]
+    assert any(r[2]=="1" for r in rows), rows
+    try:parental.ask("LIST","1111")
+    except parental.ParentalError as error:assert error.code=="pin"
+    else:raise AssertionError("A wrong PIN was accepted")
+    child="paker-kid"
+    run("net","user",child,"Pk!"+os.urandom(8).hex(),"/add")
+    try:
+        sid=next(r[0] for r in (x.split("\t") for x in parental.ask("LIST","2468")) if r[1].lower()==child)
+        rules=parental.Rules.parse(parental.ask("GET","2468",sid))
+        rules.on=True;rules.apps=[["cs2.exe",0]];rules.sites=["example.com"]
+        parental.ask("SET","2468",sid,*rules.lines())
+        assert parental.Rules.parse(parental.ask("GET","2468",sid))==rules
+        info=parental.ask("INFO","2468",sid);assert info[0]=="1" and len(info)>=10, info
+        parental.ask("ADD","2468",sid,"15");parental.ask("REPORT","2468",sid)
+    finally:
+        run("net","user",child,"/delete")
+    remove()
+    # 2. Only this part, chosen in the setup: its own shortcut, no scanner.
+    run(candidate,"/S","/LANG=1045","/TYLKOKONTROLA",f"/D={release_dir.parent/'none'}",timeout=240)
+    wait(lambda:parental.ask("HELLO"))
+    assert not (release_dir.parent/"none").exists()
+    remove()
+    # 3. Both parts; the caller uninstalls the program and checks that it took this along.
+    run(candidate,"/S","/LANG=1045","/KONTROLA",f"/D={release_dir}",timeout=240)
+    wait(lambda:parental.ask("HELLO"))
+    print("Parental Control: page client, pinned setup, single part and joint setup passed")
 
 def clam_smoke(exe, env, verify_cli=False):
     # External dependency is test-only; never copied into the distribution.
@@ -296,11 +363,14 @@ def candidate_identity_smoke(makensis, preview):
         from shared import site_guard
         assert site_guard.state() == "off", site_guard.state()
         assert site_guard.switch(True) is None and site_guard.state() == "on", "Site blocking did not start"
+        parental_smoke(candidate, release_dir)
         run(release_dir / "Uninstall.exe", "/S", timeout=150)
         # NSIS continues from a temporary copy, so the rule is checked once it has finished.
         # Removing the rule starts PowerShell first, which takes longer than deleting the files.
         await_uninstalled(RELEASE_KEY, release_dir, release_note, seconds=120)
         assert site_guard.state() == "off", "Uninstall left the site blocking rule"
+        from shared import parental
+        assert parental.installed() is None, "Uninstall left the parental part"
         assert_registered(PREVIEW_KEY, preview_dir, " (Preview)")
         assert (preview_dir / "AI-Security-by-Paker.exe").is_file()
         run(preview_dir / "Uninstall.exe", "/S", timeout=150)
@@ -323,6 +393,7 @@ def main():
     shutil.move(str(dist/"PakerSecurityWorker"),str(target/"worker"))
     notice_files(target)
     shutil.copyfile(archive,target/archive.name)
+    parental_setup(target)
     exe=target/"AI-Security-by-Paker.exe"
     with tempfile.TemporaryDirectory() as tmp:
         env=os.environ.copy()

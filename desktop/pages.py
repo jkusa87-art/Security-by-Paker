@@ -13,10 +13,11 @@ from shared.brand import CATALOG, SITE, resolve_language
 from shared.cert_feed import inspect_message_with_cert, inspect_with_cert
 from shared.quarantine import QuarantineError, eligible as can_quarantine
 from shared.scanner import VERSION
-from shared import windows_integration as windows
+from shared import parental, windows_integration as windows
 from .appearance import (FONT, RoundedCard, ScrollPage, SidebarPages, blend, fill_wrap, palette, style_widgets)
 from .banner import BannerBar
 from .i18n import LANGUAGES
+from .parental_page import ParentalPages
 from .safe_text import safe_text
 from .verdicts import check_text, checked_count, engine_used, explanation, unverified_reason, group, overview
 
@@ -29,7 +30,7 @@ def when_text(stamp):
     return moment.strftime("%H:%M" if moment.date() == datetime.now().date() else "%d.%m.%Y %H:%M")
 
 
-class Pages:
+class Pages(ParentalPages):
     """Mixin for App: builds widgets once, then refreshes text, colours and state."""
 
     # ---- small building blocks -------------------------------------------------
@@ -143,6 +144,8 @@ class Pages:
         self.scam_tab = self.page("scam")
         self.quarantine_tab = self.page("quarantine")
         self.history_tab = self.page("history")
+        if parental.available():
+            self.parental_tab = self.page("family")
         self.tools_tab = self.page("tools")
         self.settings_tab = self.page("settings")
         self.engines_tab = self.page(parent=self.settings_tab)
@@ -150,6 +153,9 @@ class Pages:
         self.nav_keys = ((self.start_tab, "n_start"), (self.scan_tab, "tab_scan"), (self.scam_tab, "n_scam"),
                          (self.quarantine_tab, "n_quar"), (self.history_tab, "n_hist"), (self.tools_tab, "n_tools"),
                          (self.settings_tab, "settings"))
+        if self.parental_tab is not None:
+            self.nav_keys += ((self.parental_tab, "n_family"),)
+            self.build_parental(self.parental_tab.body)
         self.build_start(self.start_tab.body)
         self.build_scan(self.scan_tab.body)
         self.build_scam(self.scam_tab.body)
@@ -358,9 +364,6 @@ class Pages:
                    ("process_title", None, "process_title", self.open_process_monitor),
                    ("module_apk", None, None, self.apk_dialog), ("module_password", None, None, self.password_dialog),
                    ("vault_preview", None, None, self.launch_vault), ("family_title", None, None, self.open_senior))
-        parental = windows.parental_control()
-        if parental:
-            entries += (("t_parent", "t_parent_sub", None, lambda: subprocess.Popen([parental])),)
         for i, (title, note, key, command) in enumerate(entries):
             if i:
                 self.rule(card)
@@ -488,14 +491,19 @@ class Pages:
         self.lines = [line for line in self.lines if line.winfo_exists()]
         for line in self.lines:
             line.configure(bg=p.line)
+        self.plain_texts = [text for text in self.plain_texts if text.winfo_exists()]
         for text in self.plain_texts:
-            text.configure(bg=p.card, fg=p.ink, insertbackground=p.ink, selectbackground=p.warm, selectforeground=p.ink,
-                           highlightbackground=blend(p.card, p.edge, .75), highlightcolor=p.brand)
+            self.paint_text(text, p)
         shade = "-dark" if dark else "-light"
         self.toolbar_theme.configure(image=self.bar_image(self.theme + shade))
         self.toolbar_settings.configure(image=self.bar_image("settings" + shade))
         self.banner.show(resolve_language(self.lang, self.system_language()), dark)
         self.update_overview()
+
+    @staticmethod
+    def paint_text(text, p):
+        text.configure(bg=p.card, fg=p.ink, insertbackground=p.ink, selectbackground=p.warm, selectforeground=p.ink,
+                       highlightbackground=blend(p.card, p.edge, .75), highlightcolor=p.brand)
 
     # ---- language --------------------------------------------------------------
     def refresh(self):
@@ -821,6 +829,8 @@ class Pages:
     # ---- pages filled when opened ------------------------------------------------
     def page_changed(self, _event=None):
         current = self.tabs.select()
+        if self.parental_tab is not None:
+            self.pc_enter() if current == str(self.parental_tab) else self.pc_leave()
         if current == str(self.quarantine_tab):
             self.render_quarantine()
         elif current == str(self.history_tab):

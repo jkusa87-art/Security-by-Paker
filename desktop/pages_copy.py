@@ -13,7 +13,7 @@ c_call c_call_sub c_call_btn c_clip c_clip_sub
 t_startup t_startup_sub t_open t_ok t_look t_command t_temporary t_unusual_folder t_script t_none
 g_look g_def g_menu g_menu_label g_adv g_adv_sub g_ignored g_clear g_back
 b_note
-t_parent t_parent_sub""".split()
+t_parent t_parent_sub n_family""".split()
 
 _TEXT = {
 "pl": """Start
@@ -130,7 +130,8 @@ Wyczyść
 Wróć
 Wersja beta. Zostaw włączony swój antywirus.
 Kontrola rodzicielska
-Limity czasu, gier i stron na koncie dziecka.""",
+Limity czasu, gier i stron na koncie dziecka.
+Dzieci""",
 "en": """Home
 Scams
 Quarantine
@@ -245,7 +246,8 @@ Clear
 Back
 Beta version. Keep your antivirus turned on.
 Parental control
-Time, game and website limits for the child's account.""",
+Time, game and website limits for the child's account.
+Children""",
 "de": """Start
 Betrug
 Quarantäne
@@ -360,7 +362,8 @@ Leeren
 Zurück
 Betaversion. Lassen Sie Ihren Virenschutz eingeschaltet.
 Kindersicherung
-Zeit-, Spiele- und Website-Limits für das Konto des Kindes.""",
+Zeit-, Spiele- und Website-Limits für das Konto des Kindes.
+Kinder""",
 "fr": """Accueil
 Arnaques
 Quarantaine
@@ -475,7 +478,8 @@ Effacer
 Retour
 Version bêta. Gardez votre antivirus activé.
 Contrôle parental
-Limites de temps, de jeux et de sites pour le compte de l’enfant.""",
+Limites de temps, de jeux et de sites pour le compte de l’enfant.
+Enfants""",
 "es": """Inicio
 Estafas
 Cuarentena
@@ -590,7 +594,8 @@ Borrar
 Volver
 Versión beta. Mantén tu antivirus activado.
 Control parental
-Límites de tiempo, juegos y sitios web para la cuenta del niño.""",
+Límites de tiempo, juegos y sitios web para la cuenta del niño.
+Niños""",
 "it": """Home
 Truffe
 Quarantena
@@ -705,7 +710,8 @@ Svuota
 Indietro
 Versione beta. Tieni attivo il tuo antivirus.
 Controllo parentale
-Limiti di tempo, giochi e siti per l’account del bambino.""",
+Limiti di tempo, giochi e siti per l’account del bambino.
+Bambini""",
 "pt": """Início
 Golpes
 Quarentena
@@ -820,7 +826,8 @@ Limpar
 Voltar
 Versão beta. Mantenha seu antivírus ativado.
 Controlo parental
-Limites de tempo, jogos e sites na conta da criança.""",
+Limites de tempo, jogos e sites na conta da criança.
+Crianças""",
 "nl": """Start
 Oplichting
 Quarantaine
@@ -935,7 +942,8 @@ Wissen
 Terug
 Bètaversie. Laat uw antivirus ingeschakeld.
 Ouderlijk toezicht
-Limieten voor tijd, games en websites op het account van het kind.""",
+Limieten voor tijd, games en websites op het account van het kind.
+Kinderen""",
 "cs": """Domů
 Podvody
 Karanténa
@@ -1050,7 +1058,8 @@ Vymazat
 Zpět
 Beta verze. Nechte svůj antivirus zapnutý.
 Rodičovská kontrola
-Omezení času, her a webů na účtu dítěte.""",
+Omezení času, her a webů na účtu dítěte.
+Děti""",
 "sk": """Domov
 Podvody
 Karanténa
@@ -1165,7 +1174,8 @@ Vymazať
 Späť
 Beta verzia. Nechajte svoj antivírus zapnutý.
 Rodičovská kontrola
-Obmedzenia času, hier a webov na účte dieťaťa.""",
+Obmedzenia času, hier a webov na účte dieťaťa.
+Deti""",
 "uk": """Головна
 Шахрайство
 Карантин
@@ -1280,7 +1290,8 @@ Microsoft Defender перевіряє ті самі файли…
 Назад
 Бета-версія. Залиште свій антивірус увімкненим.
 Батьківський контроль
-Обмеження часу, ігор і сайтів для облікового запису дитини.""",
+Обмеження часу, ігор і сайтів для облікового запису дитини.
+Діти""",
 "ru": """Главная
 Мошенники
 Карантин
@@ -1395,7 +1406,8 @@ Microsoft Defender проверяет те же файлы…
 Назад
 Бета-версия. Оставьте свой антивирус включённым.
 Родительский контроль
-Ограничения времени, игр и сайтов для учётной записи ребёнка.""",
+Ограничения времени, игр и сайтов для учётной записи ребёнка.
+Дети""",
 "tr": """Ana sayfa
 Dolandırıcılık
 Karantina
@@ -1510,7 +1522,8 @@ Temizle
 Geri
 Beta sürümü. Antivirüsünüzü açık tutun.
 Ebeveyn denetimi
-Çocuğun hesabı için süre, oyun ve site sınırları.""",
+Çocuğun hesabı için süre, oyun ve site sınırları.
+Çocuklar""",
 "zh": """首页
 防诈骗
 隔离区
@@ -1625,7 +1638,8 @@ ClamAV 引擎建议谨慎处理。
 返回
 测试版。请保持您的杀毒软件开启。
 家长控制
-限制孩子账户的使用时间、游戏和网站。""",
+限制孩子账户的使用时间、游戏和网站。
+儿童""",
 }
 # Added in 0.23.
 _MORE_KEYS = ("r_cut", "r_cut_text", "s_wait", "vault_start_failed")
