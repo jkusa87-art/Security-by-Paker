@@ -1,0 +1,5 @@
+18067239 AI-Security-by-Paker-0.25.0-beta.1-Windows-x64.exe
+18053608 AI-Security-by-Paker-0.25.0-beta.1-Windows-x64.zip
+1812230 AI-Security-by-Paker-0.25.0-beta.1-source.zip
+346 SHA256SUMS-0.25.0-beta.1.txt
+4096 ekrany
