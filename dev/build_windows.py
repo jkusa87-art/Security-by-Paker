@@ -97,7 +97,7 @@ def parental_smoke(candidate, release_dir):
     except parental.ParentalError as error:assert error.code=="pin"
     else:raise AssertionError("A wrong PIN was accepted")
     child="paker-kid"
-    run("net","user",child,"Pk!"+os.urandom(8).hex(),"/add")
+    run("net","user",child,"Pk!"+os.urandom(5).hex(),"/add")
     try:
         sid=next(r[0] for r in (x.split("\t") for x in parental.ask("LIST","2468")) if r[1].lower()==child)
         rules=parental.Rules.parse(parental.ask("GET","2468",sid))
