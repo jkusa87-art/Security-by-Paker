@@ -1,3 +1,7 @@
+# Zmiany w 0.25.2-beta.1
+
+- **Te same kolory co strona PakerSoft.com i inne programy Paker:** wspólne tło, karty i napisy, w jasnym i ciemnym wyglądzie.
+
 # Zmiany w 0.25.1-beta.1
 
 - **Jeden program: Ochrona AI i Kontrola rodzicielska.** Instalator pyta, którą część zainstalować: jedną albo obie.

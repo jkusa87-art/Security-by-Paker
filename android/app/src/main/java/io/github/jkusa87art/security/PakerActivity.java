@@ -26,11 +26,11 @@ import java.util.Locale;
 
 abstract class PakerActivity extends Activity {
     private boolean darkMode;
-    protected int background(){return darkMode?0xFF0B1120:0xFFF8FAFC;}
-    protected int surface(){return darkMode?0xFF111827:0xFFFFFFFF;}
-    protected int outline(){return darkMode?0xFF293548:0xFFE2E8F0;}
-    protected int primaryText(){return darkMode?0xFFF8FAFC:0xFF0F172A;}
-    protected int secondaryText(){return darkMode?0xFF94A3B8:0xFF475569;}
+    protected int background(){return darkMode?0xFF0B101B:0xFFF6F7FA;}
+    protected int surface(){return darkMode?0xFF141B2A:0xFFFFFFFF;}
+    protected int outline(){return darkMode?0xFF263147:0xFFE1E6EE;}
+    protected int primaryText(){return darkMode?0xFFF3F6FB:0xFF101828;}
+    protected int secondaryText(){return darkMode?0xFFB3BFD3:0xFF4B5870;}
     protected int accent(){return 0xFFF97316;}
     protected int warningText(){return darkMode?0xFFFCD34D:0xFF92400E;}
     protected int warningSurface(){return darkMode?0xFF382919:0xFFFFF7E8;}
@@ -92,7 +92,7 @@ abstract class PakerActivity extends Activity {
         b.setAllCaps(false);b.setTextSize(15);b.setMinHeight(dp(48));b.setMinimumHeight(dp(48));
         b.setMinWidth(0);b.setMinimumWidth(0);b.setPadding(dp(12),dp(10),dp(12),dp(10));
         b.setTextColor(new ColorStateList(new int[][]{new int[]{-android.R.attr.state_enabled},new int[]{}},
-                new int[]{secondaryText(),primary?0xFF16110C:primaryText()}));
+                new int[]{secondaryText(),primary?0xFF101828:primaryText()}));
         StateListDrawable states=new StateListDrawable();
         states.addState(new int[]{-android.R.attr.state_enabled},rounded(background(),outline(),8));
         states.addState(new int[]{},rounded(primary?accent():surface(),primary?0:outline(),8));

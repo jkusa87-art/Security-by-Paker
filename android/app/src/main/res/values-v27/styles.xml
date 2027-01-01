@@ -2,7 +2,7 @@
 <resources>
     <style name="PakerLight" parent="PakerLightBase">
         <item name="android:windowLightNavigationBar">true</item>
-        <item name="android:navigationBarColor">#F8FAFC</item>
+        <item name="android:navigationBarColor">#F6F7FA</item>
     </style>
     <style name="PakerDark" parent="PakerDarkBase">
         <item name="android:windowLightNavigationBar">false</item>

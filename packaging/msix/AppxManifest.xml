@@ -6,7 +6,7 @@
          IgnorableNamespaces="uap rescap">
   <Identity Name="PakerSoft.AISecurity.Development"
             Publisher="CN=PakerSoft Development Test Only"
-            Version="0.25.1.0" ProcessorArchitecture="x64"/>
+            Version="0.25.2.0" ProcessorArchitecture="x64"/>
   <Properties>
     <DisplayName>AI Security by Paker (MSIX Preview)</DisplayName>
     <PublisherDisplayName>PakerSoft (Development)</PublisherDisplayName>

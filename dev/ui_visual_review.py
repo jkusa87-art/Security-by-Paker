@@ -75,7 +75,7 @@ def save_picture(root,path,expected_bg):
             colors={(candidate[j],candidate[j+1],candidate[j+2]) for j in range(0,len(candidate),124)}
             # The side menu reaches both left corners; the page may show a scroll
             # bar on the right.
-            sidebar={"#0b1120":(0x27,0x18,0x11),"#f8fafc":(255,255,255)}[expected_bg]
+            sidebar={"#0b101b":(0x2a,0x1b,0x14),"#f6f7fa":(255,255,255)}[expected_bg]
             corners=[(4,4),(width-5,4),(4,height-5),(width-5,height-5)]
             corner_colors=[tuple(candidate[(y*width+x)*4:(y*width+x)*4+3]) for x,y in corners]
             if len(colors)>8 and corner_colors[0]==corner_colors[2]==sidebar:
@@ -128,8 +128,8 @@ def main():
             app.defender_enabled.set(False)
             assert app.tabs.select()==str(app.start_tab)
             assert app.warning.winfo_reqwidth()<=app.warning.winfo_width()+2
-            capture(root,out/"Start-ciemny.png","#0b1120")
-            app.theme="light";app.refresh();settle();capture(root,out/"Start-jasny.png","#f8fafc")
+            capture(root,out/"Start-ciemny.png","#0b101b")
+            app.theme="light";app.refresh();settle();capture(root,out/"Start-jasny.png","#f6f7fa")
             for expected in ("system","light","dark"):
                 app.theme={"system":"dark","light":"system","dark":"light"}[expected]
                 app.cycle_theme();settle();assert app.theme==expected
@@ -138,7 +138,7 @@ def main():
                 app.widgets["cert_toggle"].invoke()
             assert not app.cert.enabled and not app.cert_toggle_var.get()
             app.scam_text.insert("1.0","Mamo, to mój nowy numer. Wyślij mi pilnie kod BLIK, zaraz oddam.")
-            app.tabs.select(app.scam_tab);app.check_scam();settle();capture(root,out/"Oszustwa.png","#f8fafc")
+            app.tabs.select(app.scam_tab);app.check_scam();settle();capture(root,out/"Oszustwa.png","#f6f7fa")
             assert app.scam_outcome[0]=="danger"
             folder=Path(temp)/"Pobrane";folder.mkdir()
             (folder/"umowa.txt").write_text("Harmless Paker test",encoding="utf-8")
@@ -148,20 +148,20 @@ def main():
             while app.running and time.monotonic()<deadline:
                 settle();time.sleep(.02)
             assert not app.running and sorted(r.state for r in app.results)==["review","unknown"]
-            settle();capture(root,out/"Wynik.png","#f8fafc")
+            settle();capture(root,out/"Wynik.png","#f6f7fa")
             app.phase="cancelled";app.refresh();app.resolved=set(range(len(app.results)));app.update_status();settle()
-            capture(root,out/"Przerwany.png","#f8fafc")
+            capture(root,out/"Przerwany.png","#f6f7fa")
             app.phase="finished";app.resolved=set();app.refresh();settle()
             index=app.attention()[0]
             app.move_to_quarantine(index);settle()
             assert not (folder/"faktura.pdf.exe").exists() and not app.attention()
             app.tabs.select(app.scam_tab);app.clear_scam();app.site_guard.state="on";app.site_guard.next_check=float("inf")
-            app.update_status();settle();app.scam_tab.canvas.yview_moveto(1);settle();capture(root,out/"Blokada.png","#f8fafc")
-            app.tabs.select(app.start_tab);settle();app.start_tab.canvas.yview_moveto(1);settle();capture(root,out/"Start-blokada.png","#f8fafc")
+            app.update_status();settle();app.scam_tab.canvas.yview_moveto(1);settle();capture(root,out/"Blokada.png","#f6f7fa")
+            app.tabs.select(app.start_tab);settle();app.start_tab.canvas.yview_moveto(1);settle();capture(root,out/"Start-blokada.png","#f6f7fa")
             app.site_guard.refresh();app.update_status()
             for name,tab in (("Kwarantanna",app.quarantine_tab),("Historia",app.history_tab),("Dzieci",app.parental_tab),("Narzedzia",app.tools_tab),
                              ("Autostart",app.startup_tab),("Ustawienia",app.settings_tab),("Zaawansowane",app.engines_tab)):
-                app.tabs.select(tab);settle();settle();capture(root,out/(name+".png"),"#f8fafc")
+                app.tabs.select(tab);settle();settle();capture(root,out/(name+".png"),"#f6f7fa")
             app.quarantine.restore(app.quarantine.items()[0].id)
             assert (folder/"faktura.pdf.exe").exists()
             mw,mh=root.minsize()

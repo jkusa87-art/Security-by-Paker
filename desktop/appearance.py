@@ -24,7 +24,7 @@ class Palette:
     edge: str
     brand: str = "#f97316"
     hover: str = "#ea580c"
-    on_brand: str = "#110b04"
+    on_brand: str = "#101828"
     danger: str = "#ef4444"
     review: str = "#f59e0b"
     success: str = "#10b981"
@@ -32,9 +32,9 @@ class Palette:
     review_text: str = "#92400e"
 
 
-LIGHT = Palette("#f8fafc", "#ffffff", "#e2e8f0", "#0f172a", "#475569",
+LIGHT = Palette("#f6f7fa", "#ffffff", "#e1e6ee", "#101828", "#4b5870",
                 "#fff7ed", "#9a3412", "#8491a4")
-DARK = Palette("#0b1120", "#111827", "#1f2937", "#f8fafc", "#94a3b8",
+DARK = Palette("#0b101b", "#141b2a", "#263147", "#f3f6fb", "#b3bfd3",
                "#251b19", "#fdba74", "#64748b", danger_text="#fca5a5", review_text="#fcd34d")
 
 

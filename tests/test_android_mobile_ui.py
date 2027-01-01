@@ -49,7 +49,7 @@ class MobileUIContract(unittest.TestCase):
         self.assertIn('synchronized(LOCK)',store)
     def test_family_theme_and_touch_targets(self):
         src=(JAVA/'PakerActivity.java').read_text()
-        for color in ('0xFF0B1120','0xFF111827','0xFFF97316','0xFFF8FAFC','0xFF0F172A'):
+        for color in ('0xFF0B101B','0xFF141B2A','0xFFF97316','0xFFF3F6FB','0xFF101828'):
             self.assertIn(color,src)
         self.assertIn('b.setMinHeight(dp(48))',src)
         self.assertIn('new LinearLayout.LayoutParams(dp(48),dp(48))',src)
