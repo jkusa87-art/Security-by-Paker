@@ -27,7 +27,7 @@ RESCAP = "http://schemas.microsoft.com/appx/manifest/foundation/windows10/restri
 IDENTITY = {
     "Name": "PakerSoft.AISecurity.Development",
     "Publisher": "CN=PakerSoft Development Test Only",
-    "Version": "0.25.3.0",
+    "Version": "0.25.4.0",
     "ProcessorArchitecture": "x64",
 }
 LOGOS = {"Square44x44Logo.png": 44, "Square150x150Logo.png": 150, "StoreLogo.png": 50}
