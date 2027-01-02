@@ -1,3 +1,7 @@
+# Zmiany w 0.25.4-beta.1
+
+- **Nowe, mniejsze menu ustawień:** zębatka otwiera krótką listę, taką samą we wszystkich programach Paker. Jednym przyciskiem zmienisz wygląd: automatyczny, jasny albo ciemny. Język jest domyślnie taki jak w systemie, a lista rozwija się po kliknięciu.
+
 # Zmiany w 0.25.3-beta.1
 
 - **W rogu okna jest tylko zębatka ustawień**, jak w innych programach Paker. Język i wygląd zmienisz w ustawieniach.
