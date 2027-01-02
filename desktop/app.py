@@ -204,29 +204,6 @@ class App(Pages):
             if self.banner_feed.refresh(self.banner_stop):self.pending.put(("banner",None))
         threading.Thread(target=worker,daemon=True).start()
 
-    def cycle_theme(self):
-        options=("system","light","dark")
-        self.theme=options[(options.index(self.theme)+1)%3]
-        self.theme_select.current(options.index(self.theme))
-        self.store()
-        self.apply_theme()
-
-    def language_popup(self):
-        p=palette(self.dark())
-        menu=tk.Menu(self.root,tearoff=False,bg=p.card,fg=p.ink,activebackground=p.warm,activeforeground=p.ink,
-                     selectcolor=p.brand,bd=1,relief="solid",font=("Segoe UI",10))
-        chosen=tk.StringVar(master=self.root,value=self.lang)
-        self._language_menu=(menu,chosen)
-        def select(code):
-            self.lang=code
-            self.store()
-            self.refresh()
-        for code,label in (("auto",self.tr("system_language")),*LANGUAGES.items()):
-            menu.add_radiobutton(label="  "+label,image=self.bar_image("menu-"+code),compound="left",variable=chosen,value=code,
-                                 command=lambda c=code:select(c))
-        try:menu.tk_popup(self.toolbar_lang.winfo_rootx(),self.toolbar_lang.winfo_rooty()+36)
-        finally:menu.grab_release()
-
     def open_feedback(self):
         lang=resolve_language(self.lang,system_language())
         platform="Windows" if os.name=="nt" else "Linux"

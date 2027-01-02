@@ -188,8 +188,6 @@ abstract class PakerActivity extends Activity {
         bar.addView(logo,mark);
         TextView text=new TextView(this);text.setText(title);text.setTextSize(19);text.setTextColor(primaryText());text.setTypeface(null,Typeface.BOLD);
         bar.addView(text,new LinearLayout.LayoutParams(0,LinearLayout.LayoutParams.WRAP_CONTENT,1f));
-        bar.addView(round(currentLanguage().toUpperCase(Locale.ROOT),R.string.language_label,this::languages));
-        bar.addView(round("◐",R.string.theme_label,this::themes));
         bar.addView(round("⚙",R.string.settings,this::settings));
         return bar;
     }

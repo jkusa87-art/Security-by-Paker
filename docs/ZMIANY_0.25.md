@@ -1,3 +1,7 @@
+# Zmiany w 0.25.3-beta.1
+
+- **W rogu okna jest tylko zębatka ustawień**, jak w innych programach Paker. Język i wygląd zmienisz w ustawieniach.
+
 # Zmiany w 0.25.2-beta.1
 
 - **Te same kolory co strona PakerSoft.com i inne programy Paker:** wspólne tło, karty i napisy, w jasnym i ciemnym wyglądzie.

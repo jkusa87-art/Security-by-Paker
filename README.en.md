@@ -1,4 +1,4 @@
-# AI Security and Parental Control by Paker 0.25.2-beta.1
+# AI Security and Parental Control by Paker 0.25.3-beta.1
 
 A second-opinion scanner, scam checker and parental control for Windows. It works next to your antivirus and does not replace it. Free, no account.
 

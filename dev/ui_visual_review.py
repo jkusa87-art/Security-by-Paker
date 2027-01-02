@@ -131,8 +131,8 @@ def main():
             capture(root,out/"Start-ciemny.png","#0b101b")
             app.theme="light";app.refresh();settle();capture(root,out/"Start-jasny.png","#f6f7fa")
             for expected in ("system","light","dark"):
-                app.theme={"system":"dark","light":"system","dark":"light"}[expected]
-                app.cycle_theme();settle();assert app.theme==expected
+                app.theme_select.current(("system","light","dark").index(expected))
+                app.change_theme(None);settle();assert app.theme==expected
             app.theme="light";app.refresh()
             with patch("desktop.app.messagebox.askyesno",return_value=False):
                 app.widgets["cert_toggle"].invoke()

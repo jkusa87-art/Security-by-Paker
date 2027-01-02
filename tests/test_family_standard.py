@@ -71,13 +71,11 @@ class Standard(unittest.TestCase):
         self.assertTrue(stop.is_set() and app.update_yielded and len(later) == 1)
         self.assertFalse(app.running)
 
-    def test_pictures_for_every_language_and_theme(self):
+    def test_corner_has_only_settings(self):
         folder = ROOT / "shared/assets/bar"
-        for code in LANGUAGES:
-            self.assertTrue((folder / f"flag-{code}.png").is_file() and (folder / f"menu-{code}.png").is_file())
-        for mode in ("light", "dark"):
-            for kind in ("system", "light", "dark", "settings"):
-                self.assertTrue((folder / f"{kind}-{mode}.png").is_file())
+        self.assertEqual({p.name for p in folder.iterdir()}, {"settings-light.png", "settings-dark.png"})
+        source = (ROOT / "desktop/pages.py").read_text(encoding="utf-8")
+        self.assertEqual(source.count('style="Round.TButton"'), 1)
 
 
 class Banner(unittest.TestCase):

@@ -128,15 +128,12 @@ class Pages(ParentalPages):
         main = ttk.Frame(outer)
         main.pack(side="left", fill="both", expand=True)
         # The family bar: round 36 px buttons, 8 px from the top and 12 px from
-        # the right edge. From the right: settings, theme, language.
+        # the right edge. Only settings; language and theme live on that page.
         bar = ttk.Frame(main, height=48)
         bar.pack(fill="x")
         bar.pack_propagate(False)
         self.toolbar_settings = ttk.Button(bar, style="Round.TButton", command=lambda: self.tabs.select(self.settings_tab))
-        self.toolbar_theme = ttk.Button(bar, style="Round.TButton", command=self.cycle_theme)
-        self.toolbar_lang = ttk.Button(bar, style="Round.TButton", command=self.language_popup)
-        for index, widget in enumerate((self.toolbar_settings, self.toolbar_theme, self.toolbar_lang)):
-            widget.pack(side="right", anchor="n", padx=(0, 6 if index else 12), pady=(8, 0))
+        self.toolbar_settings.pack(side="right", anchor="n", padx=(0, 12), pady=(8, 0))
         self.tabs = SidebarPages(main, navigation, self.art)
         self.tabs.pack(fill="both", expand=True)
         self.start_tab = self.page("start")
@@ -495,7 +492,6 @@ class Pages(ParentalPages):
         for text in self.plain_texts:
             self.paint_text(text, p)
         shade = "-dark" if dark else "-light"
-        self.toolbar_theme.configure(image=self.bar_image(self.theme + shade))
         self.toolbar_settings.configure(image=self.bar_image("settings" + shade))
         self.banner.show(resolve_language(self.lang, self.system_language()), dark)
         self.update_overview()
@@ -522,7 +518,6 @@ class Pages(ParentalPages):
             widget.configure(text=self.tr(names[key]))
         self.language.configure(values=[self.tr("system_language")] + list(LANGUAGES.values()))
         self.language.current((["auto"] + list(LANGUAGES)).index(self.lang))
-        self.toolbar_lang.configure(image=self.bar_image("flag-" + resolve_language(self.lang, self.system_language())))
         self.theme_select.configure(values=[self.tr(k) for k in ("system", "light", "dark")])
         self.theme_select.current(("system", "light", "dark").index(self.theme))
         for key in ("state", "path", "size"):
