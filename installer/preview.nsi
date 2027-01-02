@@ -39,7 +39,7 @@ InstallDirRegKey HKCU "${KEY}" "InstallLocation"
 RequestExecutionLevel user
 SetCompressor /SOLID lzma
 BrandingText "PakerSoft.com | ${VERSION}"
-VIProductVersion "0.25.3.1"
+VIProductVersion "0.25.4.1"
 VIAddVersionKey "ProductName" "${CHANNEL_NAME}"
 VIAddVersionKey "CompanyName" "PakerSoft"
 VIAddVersionKey "FileDescription" "${FILE_DESCRIPTION}"
