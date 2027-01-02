@@ -1,4 +1,4 @@
-# Prywatność / Privacy — 0.25.4-beta.1
+# Prywatność / Privacy — 0.25.5-beta.1
 
 ## Windows i Linux: stan od 0.21
 - Pliki, wiadomości, linki i polecenia są analizowane lokalnie. Program ich nie wysyła. Brak telemetrii i konta.

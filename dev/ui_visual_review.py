@@ -131,9 +131,20 @@ def main():
             capture(root,out/"Start-ciemny.png","#0b101b")
             app.theme="light";app.refresh();settle();capture(root,out/"Start-jasny.png","#f6f7fa")
             for expected in ("system","light","dark"):
-                app.theme_select.current(("system","light","dark").index(expected))
-                app.change_theme(None);settle();assert app.theme==expected
-            app.theme="light";app.refresh()
+                app.change_theme(expected);settle();assert app.theme==expected
+            # The gear menu: one button cycles the look, the language list opens on click.
+            app.change_theme("system");app.toolbar_settings.invoke();settle();menu=app.settings_menu
+            for expected in ("light","dark","system","light"):
+                menu.rows[0].event_generate("<Return>",when="now") if root.focus_get() is menu.rows[0] else menu._next_theme()
+                settle();assert app.theme==expected and menu.card is not None
+            capture(root,out/"Menu-ustawien.png","#f6f7fa")
+            menu._toggle_languages();settle();assert len(menu.rows)==19
+            for row in menu.rows:assert row.winfo_rooty()+row.winfo_height()<=root.winfo_rooty()+root.winfo_height()
+            capture(root,out/"Menu-jezyki.png","#f6f7fa")
+            menu._pick("de");settle();assert menu.card is None and app.lang=="de"
+            app.change_language("pl");app.toolbar_settings.invoke();settle();menu._leave(lambda:app.tabs.select(app.settings_tab))
+            assert app.tabs.select()==str(app.settings_tab) and menu.card is None
+            app.tabs.select(app.start_tab);app.theme="light";app.refresh()
             with patch("desktop.app.messagebox.askyesno",return_value=False):
                 app.widgets["cert_toggle"].invoke()
             assert not app.cert.enabled and not app.cert_toggle_var.get()

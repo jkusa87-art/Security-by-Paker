@@ -1,3 +1,7 @@
+# Zmiany w 0.25.5-beta.1
+
+- **Nowe, mniejsze menu ustawień także w programie na Windows:** koło zębate w prawym górnym rogu otwiera krótką listę, taką samą jak w innych programach Paker. Jednym przyciskiem zmienisz wygląd: automatyczny, jasny albo ciemny. Język jest domyślnie taki jak w systemie, a lista rozwija się po kliknięciu.
+
 # Zmiany w 0.25.4-beta.1
 
 - **Wersja w przeglądarce ma nowe, mniejsze menu ustawień**, takie samo jak inne programy Paker. W programie na Windows nic się nie zmienia.

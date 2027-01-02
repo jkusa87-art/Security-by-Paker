@@ -16,8 +16,8 @@ from shared.scanner import VERSION
 from shared import parental, windows_integration as windows
 from .appearance import (FONT, RoundedCard, ScrollPage, SidebarPages, blend, fill_wrap, palette, style_widgets)
 from .banner import BannerBar
-from .i18n import LANGUAGES
 from .parental_page import ParentalPages
+from .settings_menu import SettingsMenu
 from .safe_text import safe_text
 from .verdicts import check_text, checked_count, engine_used, explanation, unverified_reason, group, overview
 
@@ -128,12 +128,13 @@ class Pages(ParentalPages):
         main = ttk.Frame(outer)
         main.pack(side="left", fill="both", expand=True)
         # The family bar: round 36 px buttons, 8 px from the top and 12 px from
-        # the right edge. Only settings; language and theme live on that page.
+        # the right edge. Only settings: look and language are in its menu.
         bar = ttk.Frame(main, height=48)
         bar.pack(fill="x")
         bar.pack_propagate(False)
-        self.toolbar_settings = ttk.Button(bar, style="Round.TButton", command=lambda: self.tabs.select(self.settings_tab))
+        self.toolbar_settings = ttk.Button(bar, style="Round.TButton", command=lambda: self.settings_menu.toggle())
         self.toolbar_settings.pack(side="right", anchor="n", padx=(0, 12), pady=(8, 0))
+        self.settings_menu = SettingsMenu(self, self.toolbar_settings)
         self.tabs = SidebarPages(main, navigation, self.art)
         self.tabs.pack(fill="both", expand=True)
         self.start_tab = self.page("start")
@@ -373,18 +374,6 @@ class Pages(ParentalPages):
 
     def build_settings(self, body):
         self.heading(body, "settings")
-        card = self.panel(body)
-        self.label(card, "g_look", "CardTitle.TLabel").pack(anchor="w", pady=(0, 6))
-        form = self.row(card)
-        form.columnconfigure(1, weight=1)
-        self.language_var, self.theme_var = tk.StringVar(), tk.StringVar()
-        self.language = ttk.Combobox(form, textvariable=self.language_var, state="readonly", width=24)
-        self.theme_select = ttk.Combobox(form, textvariable=self.theme_var, state="readonly", width=24)
-        for i, (key, box, command) in enumerate((("language_label", self.language, self.change_language),
-                                                 ("theme_label", self.theme_select, self.change_theme))):
-            self.label(form, key).grid(row=i, column=0, sticky="w", padx=(0, 24), pady=6)
-            box.grid(row=i, column=1, sticky="w", pady=6)
-            box.bind("<<ComboboxSelected>>", command)
         guard = self.panel(body)
         self.label(guard, "s_status", "CardTitle.TLabel").pack(anchor="w", pady=(0, 6))
         self.defender_enabled = tk.BooleanVar(value=self.pref.get("defender_scan") is not False)
@@ -494,6 +483,7 @@ class Pages(ParentalPages):
         shade = "-dark" if dark else "-light"
         self.toolbar_settings.configure(image=self.bar_image("settings" + shade))
         self.banner.show(resolve_language(self.lang, self.system_language()), dark)
+        self.settings_menu.refresh()
         self.update_overview()
 
     @staticmethod
@@ -516,10 +506,6 @@ class Pages(ParentalPages):
             widget.configure(text=self.tr(names.get(key, key)))
         for widget, key in self.twins:
             widget.configure(text=self.tr(names[key]))
-        self.language.configure(values=[self.tr("system_language")] + list(LANGUAGES.values()))
-        self.language.current((["auto"] + list(LANGUAGES)).index(self.lang))
-        self.theme_select.configure(values=[self.tr(k) for k in ("system", "light", "dark")])
-        self.theme_select.current(("system", "light", "dark").index(self.theme))
         for key in ("state", "path", "size"):
             self.tree.heading(key, text=self.tr(key))
         for index, result in enumerate(self.results):
@@ -823,6 +809,7 @@ class Pages(ParentalPages):
 
     # ---- pages filled when opened ------------------------------------------------
     def page_changed(self, _event=None):
+        self.settings_menu.close()
         current = self.tabs.select()
         if self.parental_tab is not None:
             self.pc_enter() if current == str(self.parental_tab) else self.pc_leave()

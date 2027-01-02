@@ -209,13 +209,13 @@ class App(Pages):
         platform="Windows" if os.name=="nt" else "Linux"
         webbrowser.open(feedback_url(VERSION,platform,lang))
 
-    def change_theme(self, _event):
-        self.theme = ("system","light","dark")[self.theme_select.current()]
+    def change_theme(self, theme):
+        self.theme = theme
         self.store()
         self.apply_theme()
 
-    def change_language(self, _event):
-        self.lang = (["auto"]+list(LANGUAGES))[self.language.current()]
+    def change_language(self, language):
+        self.lang = language
         self.store()
         self.refresh()
 
@@ -285,7 +285,7 @@ class App(Pages):
         self.widgets["isolation_create"].configure(state="normal" if not busy and eligible(self.selected_result()) else "disabled")
         self.widgets["isolation_recover"].configure(state="disabled" if busy else "normal")
         self.widgets["isolation_verify"].configure(state="disabled" if busy else "normal")
-        self.language.configure(state="disabled" if self.closing else "readonly")
+        if self.closing:self.settings_menu.close()
         self.widgets["cancel"].configure(state="normal" if self.running else "disabled")
         self.widgets["export"].configure(state="normal" if self.results and not self.running else "disabled")
 

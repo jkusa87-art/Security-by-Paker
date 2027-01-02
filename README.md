@@ -1,4 +1,4 @@
-# Ochrona AI i Kontrola rodzicielska by Paker 0.25.4-beta.1
+# Ochrona AI i Kontrola rodzicielska by Paker 0.25.5-beta.1
 
 Drugi skaner, ochrona przed oszustwami i kontrola rodzicielska na Windows. Działa obok Twojego antywirusa i go nie zastępuje. Darmowy, bez konta.
 
