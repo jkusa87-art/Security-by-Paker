@@ -20,7 +20,7 @@ from urllib.parse import quote
 
 ROOT = Path(__file__).resolve().parents[1]
 TEMPLATE = ROOT / "packaging" / "msix"
-NAME = "AI-Security-by-Paker-0.25.3-beta.1-Windows-x64-UNSIGNED-MSIX-TEST-ONLY.msix"
+NAME = "AI-Security-by-Paker-0.25.4-beta.1-Windows-x64-UNSIGNED-MSIX-TEST-ONLY.msix"
 NS = "http://schemas.microsoft.com/appx/manifest/foundation/windows10"
 UAP = "http://schemas.microsoft.com/appx/manifest/uap/windows10"
 RESCAP = "http://schemas.microsoft.com/appx/manifest/foundation/windows10/restrictedcapabilities"

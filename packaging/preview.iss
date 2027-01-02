@@ -2,7 +2,7 @@
 [Setup]
 AppId={{1E3048B6-184F-417F-B781-E1AD134364DD}
 AppName=AI Security by Paker (Preview)
-AppVersion=0.25.3-beta.1
+AppVersion=0.25.4-beta.1
 AppPublisher=Paker
 AppPublisherURL=https://jkusa87-art.github.io/ai-security/
 DefaultDirName={localappdata}\Programs\AI Security by Paker Preview
@@ -13,7 +13,7 @@ ArchitecturesInstallIn64BitMode=x64compatible
 DisableProgramGroupPage=yes
 UninstallDisplayIcon={app}\AI-Security-by-Paker.exe
 OutputDir=..\release-preview
-OutputBaseFilename=AI-Security-by-Paker-0.25.3-beta.1-Windows-x64-UNSIGNED-test-setup
+OutputBaseFilename=AI-Security-by-Paker-0.25.4-beta.1-Windows-x64-UNSIGNED-test-setup
 Compression=lzma2
 SolidCompression=yes
 WizardStyle=modern
